@@ -94,6 +94,17 @@ export default function AdminManager() {
   const input = (value: string | number, onChange: (v: string) => void, type = 'text') => <input style={field} type={type} value={value} onChange={e => onChange(e.target.value)} />
   return <div>
     <section style={section}>
+      <h3 style={{ color: '#b7f34a', marginTop: 0 }}>Monthly competitions</h3>
+      <p style={{ color: '#87939e', fontSize: 12, lineHeight: 1.5 }}>Each competition keeps its own settings, fee, questions and participants. Activating another event archives the current one without deleting its records.</p>
+      <button style={button} disabled={busy} onClick={createEvent}>Create and activate next event</button>
+      <div style={{ display: 'grid', gap: 8, marginTop: 14 }}>
+        {events.map(ev => <div key={ev.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, borderTop: '1px solid #28333d', paddingTop: 9 }}>
+          <div><strong style={{ color: '#f4f7f8' }}>{ev.name}</strong><div style={{ color: '#87939e', fontSize: 12 }}>Event #{ev.id} · {ev.status}{ev.isActive ? ' · currently active' : ''}</div></div>
+          {!ev.isActive && <button style={{ ...button, padding: '7px 10px' }} disabled={busy} onClick={() => activateEvent(ev.id)}>Activate</button>}
+        </div>)}
+      </div>
+    </section>
+    <section style={section}>
       <h3 style={{ color: '#b7f34a', marginTop: 0 }}>Event & branding settings</h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 12 }}>
         <label style={label}>Event heading{input(settings.title, v => update('title', v))}</label>
