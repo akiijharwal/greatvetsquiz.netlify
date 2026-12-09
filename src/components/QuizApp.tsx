@@ -3,36 +3,366 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const questions = [
-  { cat: 'Anatomy', q: 'The erythrocytes of camels are uniquely oval/elliptical. What is the primary physiological advantage during dehydration?', opts: ['Increased surface area for O₂ exchange', 'Resistance to osmotic lysis and maintenance of blood viscosity', 'Enhanced phagocytosis by macrophages', 'Reduced rouleaux formation'], ans: 1, exp: 'Camel RBCs are oval and can swell to 240% of normal volume without lysing — critical during rapid rehydration. This prevents haemolysis even when plasma osmolality changes drastically.' },
-  { cat: 'Physiology', q: 'A camel can lose up to what percentage of its body weight in water before showing signs of circulatory failure?', opts: ['10–15%', '20–25%', '30–35%', '40–45%'], ans: 2, exp: 'Camels tolerate water loss up to 30–35% of body weight (vs ~10–15% for most mammals), achieved through fluid sequestration in body tissues preventing haemoconcentration.' },
-  { cat: 'Physiology', q: 'Metabolic oxidation of 1 kg of fat (stored in the hump) yields approximately how much metabolic water?', opts: ['0.5 L', '1.07 L', '1.5 L', '2.0 L'], ans: 1, exp: 'Oxidation of 1 kg fat yields ~1.07 L metabolic water. However, this comes at the cost of respiratory water loss, making it less efficient than traditionally believed.' },
-  { cat: 'Anatomy', q: 'Highly convoluted nasal turbinates in camels primarily function as:', opts: ['Resonance chambers for vocalisation', 'Countercurrent heat-moisture exchangers', 'Sealable nostrils with mucous plugs', 'Submucosal glands with high secretory capacity'], ans: 1, exp: 'Camel nasal turbinates act as countercurrent heat-moisture exchangers — exhaled air is cooled and water condenses for reabsorption, saving up to 60% of respiratory water loss.' },
-  { cat: 'Reproduction', q: 'The primary trigger for ovulation in female camels (induced ovulators) is:', opts: ['Rising oestrogen levels alone', 'LH surge triggered by coitus / seminal plasma β-NGF', 'Photoperiod-driven GnRH pulse', 'Progesterone withdrawal'], ans: 1, exp: 'A protein in seminal plasma — β-NGF — acts on the hypothalamus to trigger GnRH → LH surge → ovulation. This is a key exam fact.' },
-  { cat: 'Reproduction', q: 'Average gestation length in the dromedary camel (Camelus dromedarius) is:', opts: ['300–315 days', '360–390 days', '390–420 days', '420–450 days'], ans: 1, exp: 'Dromedary gestation averages 360–390 days (~13 months). Bactrian camels have a slightly longer gestation of ~390–410 days.' },
-  { cat: 'Diseases', q: 'The characteristic skin lesion that differentiates Camel Pox from mange is:', opts: ['Pruritic papules with yellow crust on the neck only', 'Pock-like nodular lesions with central umbilication progressing to scab', 'Diffuse alopecia with silvery scaling', 'Vesicles limited to the oral mucosa'], ans: 1, exp: 'Camel pox: macule→papule→vesicle→pustule→scab with central umbilication. Mange causes pruritic crusty non-umbilicated lesions without this pock progression.' },
-  { cat: 'Diseases', q: 'Trypanosomiasis (Surra) in camels is primarily transmitted in the Indian subcontinent by:', opts: ['Glossina (tsetse fly)', 'Tabanus (horsefly) and Stomoxys (stable fly)', 'Culicoides species', 'Aedes mosquitoes'], ans: 1, exp: 'Surra (T. evansi) is mechanically transmitted by Tabanus and Stomoxys. Glossina is absent from the Indian subcontinent. Surra is the most economically important disease of camels in India.' },
-  { cat: 'Diseases', q: 'Most reliable ante-mortem test for Surra with low parasitaemia:', opts: ['Direct peripheral blood smear', 'CATT/T. evansi (Card Agglutination Test)', 'Buffy coat examination', 'Complement Fixation Test'], ans: 1, exp: 'CATT/T. evansi is a rapid field-applicable serological test, more sensitive than direct microscopy in chronic low-parasitaemia cases.' },
-  { cat: 'Pharmacology', q: 'Drug of choice for treatment of Surra (T. evansi) in camels in India:', opts: ['Diminazene aceturate (Berenil)', 'Isometamidium chloride', 'Melarsomine', 'Quinapyramine sulphate + chloride (Antrycide)'], ans: 3, exp: 'Quinapyramine (Antrycide) — sulphate (curative) + chloride (prophylactic) — is the traditional drug of choice for Surra in India.' },
-  { cat: 'Physiology', q: 'Daily body temperature fluctuation in camels that reduces evaporative cooling needs:', opts: ['1–2°C', '2–4°C', '6–8°C', '10–12°C'], ans: 2, exp: 'Camels allow body temp to rise from ~34°C (early morning) to ~41°C (afternoon) — a 6–8°C daily fluctuation — storing heat instead of sweating it away, saving significant water.' },
-  { cat: 'Anatomy', q: "Which structural feature of the camel's foot primarily distributes load on sandy terrain?", opts: ['Digitigrade stance with hooves', 'Semi-plantigrade stance with two-toed broad elastic pad', 'Unguligrade stance with a single hoof', 'Fused metacarpals with no digital pad'], ans: 1, exp: 'Camels have a semi-plantigrade stance with two digits (3rd and 4th) joined by a broad elastic pad, distributing weight over a large surface area to prevent sinking in sand.' },
-  { cat: 'Nutrition', q: 'Which component of camel milk is relevant for humans with Type 1 diabetes and present at higher concentrations than in bovine milk?', opts: ['IgG antibodies', 'Lactoferrin', 'Insulin-like protein', 'Lysozyme'], ans: 2, exp: 'Camel milk contains an insulin-like protein resistant to acid hydrolysis that may pass through the GI tract intact and have hypoglycaemic effects. Also rich in vitamin C and unique single-chain nanobodies.' },
-  { cat: 'Anatomy', q: 'The third stomach compartment of camels (analogous to abomasum) is called:', opts: ['Reticulum', 'Omasum', 'True glandular stomach (C3)', 'Duodenum bulb'], ans: 2, exp: 'Camels are pseudoruminants with C1 (rumen-like), C2 (reticulum-like), and C3 (true glandular stomach, analogous to abomasum). They lack an omasum.' },
-  { cat: 'Diseases', q: 'MERS-CoV uses which receptor on human airway epithelial cells for entry?', opts: ['ACE-2', 'DPP-4 (CD26)', 'Sialic acid residues', 'CD4 receptor'], ans: 1, exp: 'MERS-CoV binds to DPP-4/CD26 — unlike SARS-CoV-2 which uses ACE-2. >90% of adult dromedaries in the Middle East have been exposed. A key One Health question.' },
-  { cat: 'Reproduction', q: 'In a non-pregnant camel, the CL typically regresses by which day post-ovulation?', opts: ['Day 7–8', 'Day 12–14', 'Day 18–22', 'Day 28–30'], ans: 2, exp: 'The CL in non-pregnant camels has a lifespan of ~18–22 days post-ovulation. In pregnant camels, maternal recognition of pregnancy occurs around Day 8–12, maintaining the CL.' },
-  { cat: 'Physiology', q: 'The carotid rete mirabile in camels operates as a countercurrent heat exchanger between:', opts: ['Carotid artery and jugular vein at the neck', 'Cavernous sinus and carotid rete mirabile at the brain base', 'Ophthalmic rete and cerebral arteries', 'Nasal venous plexus and basilar artery'], ans: 1, exp: 'Cool venous blood from the nasal mucosa (cavernous sinus) passes alongside warm arterial blood at the carotid rete, cooling it before it reaches the brain, protecting it from hyperthermia.' },
-  { cat: 'Diseases', q: 'Most common cause of mange in Indian camels:', opts: ['Psoroptes cameli', 'Sarcoptes scabiei var. cameli', 'Demodex cameli', 'Chorioptes cameli'], ans: 1, exp: 'Sarcoptes scabiei var. cameli is the most economically significant cause of mange in India, causing intense pruritus, skin thickening, and production losses.' },
-  { cat: 'Pharmacology', q: 'Most used and validated NSAIDs in camelids:', opts: ['Phenylbutazone only', 'Flunixin meglumine and Meloxicam', 'Aspirin at bovine doses', 'Carprofen at canine doses'], ans: 1, exp: 'Flunixin meglumine and Meloxicam are validated in camelids. Camels are pharmacokinetically different from cattle/horses, so extrapolating doses directly is unreliable.' },
-  { cat: 'Physiology', q: 'Maximum urine osmolality achievable in a dehydrated camel:', opts: ['600–800 mOsm/kg', '1200–1500 mOsm/kg', '2800–3000 mOsm/kg', '4000–4500 mOsm/kg'], ans: 2, exp: 'Camels can concentrate urine to 2800–3000 mOsm/kg (vs ~1200 in cattle) via long loops of Henle and a highly efficient countercurrent multiplier in the renal medulla.' },
-  { cat: 'Diseases', q: 'Most sensitive rapid field diagnostic for Haemorrhagic Septicaemia (Pasteurella multocida B:2) in camels:', opts: ['Blood culture on MacConkey agar', 'Passive Haemagglutination Test (PHAT)', 'Counter Immunoelectrophoresis (CIE)', 'Rose Bengal Plate Test'], ans: 1, exp: 'PHAT is the standard serological screening test for HS antibodies. Rose Bengal is for Brucella. Blood culture is too slow for field diagnosis.' },
-  { cat: 'Anatomy', q: 'Callosities (pressure-bearing pads) in camels are located on:', opts: ['Medial limbs only', 'Sternal, carpal, tarsal, and elbow regions', 'Sternal region only', 'Dorsal neck for thermoregulation'], ans: 1, exp: "Callosities on the sternum, elbows, carpi, and tarsi are thickened keratinised pads that develop from pressure when the camel rests in the 'kuchh' (couched) position." },
-  { cat: 'Nutrition', q: 'Which mineral deficiency is paradoxically common in camels grazing halophytic pastures?', opts: ['Sodium', 'Calcium', 'Copper', 'Iodine'], ans: 2, exp: 'Camels grazing halophytes frequently develop Copper deficiency. High sulphate and molybdenum in halophytes interfere with copper absorption. Signs: depigmentation, diarrhoea, poor fleece.' },
-  { cat: 'Reproduction', q: 'Gold standard for confirming pregnancy in camels during the first trimester:', opts: ['Progesterone ELISA (>1 ng/mL)', 'Oestrone sulphate in urine', 'Transrectal ultrasonography (embryonic vesicle from Day 18–21)', 'eCG detection'], ans: 2, exp: 'Transrectal ultrasonography is the gold standard — embryonic vesicle detectable from Day 18–21 in the left uterine horn (camels carry in the left horn in ~99% of cases). eCG is not produced in camelids.' },
-  { cat: 'Diseases', q: 'Principal vector of Rift Valley Fever in Sub-Saharan Africa and the Arabian Peninsula:', opts: ['Culicoides brevitarsis', 'Aedes and Culex mosquitoes', 'Phlebotomus sandflies', 'Simulium black flies'], ans: 1, exp: 'RVF is transmitted primarily by Aedes (primary amplifiers) and Culex mosquitoes. It causes hepatic necrosis, haemorrhage, and abortion storms in camels. RVF is a notifiable zoonosis.' },
-  { cat: 'Physiology', q: 'Resting respiratory rate of a healthy adult dromedary camel:', opts: ['8–12 breaths/min', '16–24 breaths/min', '30–40 breaths/min', '5–8 breaths/min'], ans: 0, exp: 'Normal respiratory rate: 8–12 breaths/min (lower than cattle 15–30, horses 12–24). Normal rectal temp: 36.2–38.5°C (morning) to 41°C (afternoon); heart rate: 28–40 bpm.' },
-  { cat: 'Diseases', q: 'Brucellosis in camels is primarily caused by:', opts: ['Brucella melitensis and Brucella abortus', 'Brucella canis exclusively', 'Brucella suis exclusively', 'Brucella ovis'], ans: 0, exp: 'Camels are susceptible to both B. melitensis (more common) and B. abortus. B. melitensis causes abortion, orchitis, and hygromata (bursitis of carpal/tarsal joints). Also a significant zoonosis via raw camel milk.' },
-  { cat: 'Anatomy', q: "Which is TRUE regarding the camel's eye protection?", opts: ['Camels have no third eyelid', 'Well-developed nictitating membrane plus two rows of long interlocking eyelashes', 'Eye protection is solely by bony orbital prominence', 'Camels have four eyelids unique among mammals'], ans: 1, exp: 'Camels have a prominent nictitating membrane (third eyelid) sweeping horizontally, plus two rows of long interlocking eyelashes, providing exceptional protection against sandstorms.' },
-  { cat: 'Clinical', q: 'A camel with progressive ataxia, blindness, and circling. CSF shows elevated protein. Top differential?', opts: ['Listeriosis', 'Polioencephalomalacia (Cerebrocortical Necrosis — CCN)', 'Trypanosomiasis (CNS stage)', 'Lead toxicity'], ans: 1, exp: 'PEM/CCN (thiamine/Vitamin B1 deficiency) is the top differential for acute neurological signs with high-protein CSF. Associated with high-grain diets. Response to parenteral thiamine (10–20 mg/kg IV/IM) is both diagnostic and therapeutic.' },
-  { cat: 'Reproduction', q: "The extrusion of the 'dulaa' (soft palate sac) in male camels during breeding season is under the influence of:", opts: ['Cortisol', 'Testosterone', 'Prolactin', 'Oxytocin'], ans: 1, exp: 'The dulaa (palatal diverticulum extrusion) is a testosterone-driven secondary sexual characteristic during the rut. Used to attract females and establish dominance.' },
+  {
+    "cat": "Anatomy",
+    "q": "In the adult ruminant, which structure forms the principal site of microbial fermentation?",
+    "opts": [
+      "Abomasum",
+      "Rumen",
+      "Omasum",
+      "Duodenum"
+    ],
+    "ans": 1,
+    "exp": "The rumen is the major fermentation chamber. Its anaerobic microbiota digest structural carbohydrates and produce volatile fatty acids, which are major energy sources for the host."
+  },
+  {
+    "cat": "Physiology",
+    "q": "Which hormone is primarily responsible for milk ejection (let-down) in domestic mammals?",
+    "opts": [
+      "Prolactin",
+      "Oestrogen",
+      "Oxytocin",
+      "Progesterone"
+    ],
+    "ans": 2,
+    "exp": "Oxytocin released from the posterior pituitary contracts myoepithelial cells around mammary alveoli and ducts, causing milk ejection. Prolactin primarily supports milk synthesis."
+  },
+  {
+    "cat": "Biochemistry",
+    "q": "Which enzyme catalyses the rate-limiting step of glycolysis?",
+    "opts": [
+      "Hexokinase",
+      "Phosphofructokinase-1",
+      "Pyruvate kinase",
+      "Lactate dehydrogenase"
+    ],
+    "ans": 1,
+    "exp": "Phosphofructokinase-1 converts fructose-6-phosphate to fructose-1,6-bisphosphate. It is a major regulatory and rate-limiting enzyme of glycolysis."
+  },
+  {
+    "cat": "Nutrition",
+    "q": "A classic early clinical sign of vitamin A deficiency in young animals is:",
+    "opts": [
+      "Night blindness",
+      "Haemoglobinuria",
+      "Rickets",
+      "Goitre"
+    ],
+    "ans": 0,
+    "exp": "Vitamin A is essential for retinal photopigment function and epithelial integrity. Impaired dark adaptation (night blindness) can be an early sign."
+  },
+  {
+    "cat": "Genetics",
+    "q": "The phenotypic expression of a trait influenced by many genes, each with a small effect, is called:",
+    "opts": [
+      "Mendelian inheritance",
+      "Polygenic inheritance",
+      "Incomplete dominance",
+      "Sex-linked inheritance"
+    ],
+    "ans": 1,
+    "exp": "Quantitative traits such as milk yield, growth rate and many fertility traits are generally polygenic and are also influenced by environment."
+  },
+  {
+    "cat": "Animal Breeding",
+    "q": "Heritability in the narrow sense is the proportion of phenotypic variance attributable to:",
+    "opts": [
+      "Environmental variance",
+      "Additive genetic variance",
+      "Dominance variance only",
+      "Total genetic variance including epistasis"
+    ],
+    "ans": 1,
+    "exp": "Narrow-sense heritability (h²) is additive genetic variance divided by total phenotypic variance. It helps predict response to selection."
+  },
+  {
+    "cat": "Pathology",
+    "q": "Which type of necrosis is classically associated with cerebral infarction?",
+    "opts": [
+      "Coagulative",
+      "Caseous",
+      "Liquefactive",
+      "Fat"
+    ],
+    "ans": 2,
+    "exp": "Ischaemic injury in the brain typically produces liquefactive necrosis because enzymatic digestion rapidly softens and liquefies the tissue."
+  },
+  {
+    "cat": "Pathology",
+    "q": "A granuloma is primarily composed of:",
+    "opts": [
+      "Neutrophils and fibrin only",
+      "Epithelioid macrophages, often with giant cells and lymphocytes",
+      "Mature adipocytes",
+      "Erythrocytes and platelets"
+    ],
+    "ans": 1,
+    "exp": "Granulomatous inflammation is a chronic inflammatory pattern dominated by activated (epithelioid) macrophages, often accompanied by multinucleated giant cells and lymphocytes."
+  },
+  {
+    "cat": "Microbiology",
+    "q": "Which bacterial structure is the principal target of penicillin and other beta-lactam antibiotics?",
+    "opts": [
+      "30S ribosomal subunit",
+      "Peptidoglycan cross-linking enzymes (PBPs)",
+      "DNA gyrase",
+      "Folate reductase"
+    ],
+    "ans": 1,
+    "exp": "Beta-lactams bind penicillin-binding proteins and inhibit peptidoglycan cross-linking, weakening the bacterial cell wall."
+  },
+  {
+    "cat": "Microbiology",
+    "q": "The standard method used to sterilise heat-stable culture media by saturated steam under pressure is:",
+    "opts": [
+      "Hot-air oven",
+      "Autoclaving",
+      "Membrane filtration",
+      "UV exposure"
+    ],
+    "ans": 1,
+    "exp": "Autoclaving uses saturated steam under pressure. A commonly used cycle is 121°C at approximately 15 psi for a validated holding time."
+  },
+  {
+    "cat": "Parasitology",
+    "q": "The infective stage of most gastrointestinal strongyle nematodes acquired by grazing ruminants is:",
+    "opts": [
+      "Egg",
+      "L1 larva",
+      "L3 larva",
+      "Adult worm"
+    ],
+    "ans": 2,
+    "exp": "For many trichostrongyle nematodes, the ensheathed third-stage larva (L3) is the infective stage and is ingested from contaminated pasture."
+  },
+  {
+    "cat": "Parasitology",
+    "q": "The intermediate host of Fasciola gigantica is typically a:",
+    "opts": [
+      "Freshwater lymnaeid snail",
+      "Earthworm",
+      "Mosquito",
+      "Tick"
+    ],
+    "ans": 0,
+    "exp": "Fasciola species require freshwater lymnaeid snails as intermediate hosts. Metacercariae on aquatic vegetation are ingested by the definitive host."
+  },
+  {
+    "cat": "Pharmacology",
+    "q": "Which route of administration completely avoids first-pass hepatic metabolism?",
+    "opts": [
+      "Oral",
+      "Sublingual",
+      "Intragastric",
+      "Enteral feeding tube"
+    ],
+    "ans": 1,
+    "exp": "Sublingual absorption enters systemic venous circulation and largely bypasses initial portal delivery to the liver. Not every drug is suitable for this route."
+  },
+  {
+    "cat": "Pharmacology",
+    "q": "The therapeutic index is commonly expressed as:",
+    "opts": [
+      "ED50/TD50",
+      "TD50/ED50",
+      "LD50/ED50 minus one",
+      "Clearance/volume of distribution"
+    ],
+    "ans": 1,
+    "exp": "The therapeutic index is conventionally TD50 divided by ED50. A larger value generally indicates a wider separation between toxic and effective doses."
+  },
+  {
+    "cat": "Veterinary Medicine",
+    "q": "A cow with left-sided abdominal distension, a high-pitched ping on auscultation and reduced milk yield should be investigated first for:",
+    "opts": [
+      "Left displaced abomasum",
+      "Uterine torsion",
+      "Traumatic reticuloperitonitis only",
+      "Milk fever"
+    ],
+    "ans": 0,
+    "exp": "A left-sided ping in the typical paralumbar region with compatible history is strongly suggestive of left displaced abomasum. Confirm with a complete clinical examination."
+  },
+  {
+    "cat": "Veterinary Medicine",
+    "q": "In a dog with suspected parvoviral enteritis, which finding is commonly associated with the disease?",
+    "opts": [
+      "Marked leukopenia",
+      "Persistent polycythaemia",
+      "Hypercalcaemia",
+      "Eosinophilia"
+    ],
+    "ans": 0,
+    "exp": "Canine parvovirus damages intestinal crypt cells and lymphoid tissue; leukopenia, particularly neutropenia/lymphopenia, is a common supportive finding."
+  },
+  {
+    "cat": "Veterinary Medicine",
+    "q": "A common cause of acute ruminal tympany in cattle after grazing lush legume pasture is:",
+    "opts": [
+      "Frothy bloat",
+      "Abomasal ulcer",
+      "Simple indigestion from low fibre only",
+      "Johne's disease"
+    ],
+    "ans": 0,
+    "exp": "Soluble proteins and other plant factors in lush legumes can stabilise foam, trapping fermentation gas and producing frothy bloat."
+  },
+  {
+    "cat": "Veterinary Surgery",
+    "q": "The principal purpose of aseptic surgical technique is to:",
+    "opts": [
+      "Eliminate all inflammation",
+      "Prevent microbial contamination of the surgical field",
+      "Accelerate anaesthetic induction",
+      "Reduce tissue oxygen demand"
+    ],
+    "ans": 1,
+    "exp": "Aseptic technique aims to prevent introduction of microorganisms into the surgical wound through preparation, sterilisation, draping and disciplined handling."
+  },
+  {
+    "cat": "Veterinary Surgery",
+    "q": "Which suture pattern is commonly selected to achieve apposition while providing a relatively secure continuous closure of an uncomplicated skin incision?",
+    "opts": [
+      "Simple continuous",
+      "Purse-string",
+      "Ford interlocking in every case",
+      "Lembert"
+    ],
+    "ans": 0,
+    "exp": "A simple continuous pattern is commonly used for skin or subcutaneous closure when appropriate. Pattern choice depends on tissue, tension, location and surgeon preference."
+  },
+  {
+    "cat": "Reproduction",
+    "q": "In the cow, the usual site of fertilisation is the:",
+    "opts": [
+      "Uterine body",
+      "Cervix",
+      "Ampullary-isthmic junction of the oviduct",
+      "Ovarian bursa"
+    ],
+    "ans": 2,
+    "exp": "Fertilisation normally occurs near the ampullary-isthmic junction of the oviduct. The early embryo then travels towards the uterus."
+  },
+  {
+    "cat": "Reproduction",
+    "q": "The primary hormone secreted by the corpus luteum in the non-pregnant and pregnant cow is:",
+    "opts": [
+      "Oestrogen",
+      "Progesterone",
+      "FSH",
+      "Oxytocin"
+    ],
+    "ans": 1,
+    "exp": "The corpus luteum secretes progesterone, which prepares and maintains the uterine environment and suppresses oestrous behaviour and ovulation."
+  },
+  {
+    "cat": "Preventive Medicine",
+    "q": "The main purpose of a vaccine booster dose is to:",
+    "opts": [
+      "Cause primary infection",
+      "Re-expose the immune system to strengthen immunological memory and response",
+      "Replace innate immunity",
+      "Neutralise all maternal antibodies immediately"
+    ],
+    "ans": 1,
+    "exp": "A booster re-stimulates antigen-specific memory cells, generally increasing the magnitude and/or duration of protective immunity."
+  },
+  {
+    "cat": "Epidemiology",
+    "q": "Incidence proportion measures:",
+    "opts": [
+      "All existing cases at a point in time",
+      "New cases occurring in an at-risk population over a specified period",
+      "Deaths among diagnosed cases only",
+      "The proportion of animals vaccinated"
+    ],
+    "ans": 1,
+    "exp": "Incidence proportion (risk) is the number of new cases during a defined period divided by the population at risk at the start of that period."
+  },
+  {
+    "cat": "Public Health",
+    "q": "The most appropriate routine control measure to reduce human risk from bovine milk-borne zoonotic pathogens is:",
+    "opts": [
+      "Adding water to milk",
+      "Pasteurisation and hygienic handling",
+      "Storing milk at room temperature",
+      "Boiling only after prolonged storage"
+    ],
+    "ans": 1,
+    "exp": "Validated pasteurisation combined with hygienic milking, storage and transport substantially reduces exposure to milk-borne pathogens."
+  },
+  {
+    "cat": "One Health",
+    "q": "The One Health approach recognises that human health is closely connected with:",
+    "opts": [
+      "Animal health and the environment",
+      "Human medicine alone",
+      "Wildlife conservation alone",
+      "Food production only"
+    ],
+    "ans": 0,
+    "exp": "One Health is an integrated approach recognising the interdependence of human, animal and ecosystem health, supporting coordinated surveillance and prevention."
+  },
+  {
+    "cat": "Clinical Pathology",
+    "q": "Which leukocyte is typically the most numerous in the peripheral blood of healthy adult dogs?",
+    "opts": [
+      "Eosinophil",
+      "Neutrophil",
+      "Basophil",
+      "Monocyte"
+    ],
+    "ans": 1,
+    "exp": "Neutrophils are normally the predominant circulating leukocyte in dogs. Interpret the differential count with the absolute cell counts and clinical context."
+  },
+  {
+    "cat": "Clinical Pathology",
+    "q": "A markedly increased packed cell volume together with increased total plasma protein most strongly suggests:",
+    "opts": [
+      "Dehydration/haemoconcentration",
+      "Acute blood loss",
+      "Iron deficiency anaemia",
+      "Overhydration"
+    ],
+    "ans": 0,
+    "exp": "Reduced plasma volume can increase both PCV and total protein concentration. Interpret alongside hydration status, clinical findings and repeat testing."
+  },
+  {
+    "cat": "Imaging",
+    "q": "On a standard radiograph, gas is generally represented by which radiographic opacity?",
+    "opts": [
+      "Metal opaque",
+      "Mineral opaque",
+      "Soft-tissue/fluid opaque",
+      "Radiolucent"
+    ],
+    "ans": 3,
+    "exp": "Gas attenuates fewer X-rays than soft tissue, so it appears radiolucent (dark) on a conventional radiograph."
+  },
+  {
+    "cat": "Anaesthesiology",
+    "q": "The principal purpose of pre-anaesthetic assessment is to:",
+    "opts": [
+      "Select a fixed drug protocol for every patient",
+      "Identify patient-specific risks and plan safe anaesthesia",
+      "Avoid monitoring during surgery",
+      "Guarantee absence of complications"
+    ],
+    "ans": 1,
+    "exp": "Pre-anaesthetic assessment evaluates history, physical status, concurrent disease and procedure-related risks to guide stabilisation, drug selection and monitoring."
+  },
+  {
+    "cat": "Clinical Reasoning",
+    "q": "A diagnostic test with high sensitivity is especially useful when the aim is to:",
+    "opts": [
+      "Rule out disease when the test is negative, in an appropriate setting",
+      "Confirm disease from any positive result",
+      "Measure disease severity",
+      "Replace clinical examination"
+    ],
+    "ans": 0,
+    "exp": "A highly sensitive test has few false negatives. A negative result can help rule out disease when pre-test probability and test characteristics are considered (SnNout principle)."
+  }
 ]
 
 const TOTAL_TIME = 22 * 60 + 30
