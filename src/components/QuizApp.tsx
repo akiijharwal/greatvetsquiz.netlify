@@ -499,7 +499,8 @@ export default function QuizApp() {
     if (qTimerRef.current) clearInterval(qTimerRef.current)
 
     const activeQuestions = quizQuestionSetRef.current
-    const pct = Math.round((finalScore / Math.max(1, activeQuestions.length)) * 100)
+    const maxScore = activeQuestions.length * Math.max(1, Number(eventConfigRef.current.marksPerQuestion || 1))
+    const pct = Math.max(0, Math.round((finalScore / Math.max(1, maxScore)) * 100))
     let rank: string, title: string, msg: string
     if (pct >= 90) { rank = '🏆 VETERINARY SCHOLAR'; title = 'Outstanding!'; msg = 'Excellent command of veterinary science. GreatVets salutes you!' }
     else if (pct >= 75) { rank = '🥇 CLINICAL ACHIEVER'; title = 'Excellent Work!'; msg = "Strong performance. Review the missed questions and you're exam-ready." }
@@ -629,9 +630,11 @@ export default function QuizApp() {
     setAnswers([...snap])
 
     if (optIdx === quizQuestionSetRef.current[idx].ans) {
-      scoreRef.current++
-      setScore(scoreRef.current)
+      scoreRef.current += Number(eventConfigRef.current.marksPerQuestion || 1)
+    } else if (Number(eventConfigRef.current.negativeMarks || 0) > 0) {
+      scoreRef.current -= Number(eventConfigRef.current.negativeMarks)
     }
+    setScore(scoreRef.current)
   }
 
   // ── Navigate to next question ─────────────────────────────────────────────
@@ -795,7 +798,7 @@ export default function QuizApp() {
           {screen === 'quiz' && (
             <>
               <div id="timer" style={{ display: 'block', color: timeLeft <= 120 ? '#FF4D4D' : 'var(--warn)' }}>⏱ {fmtTime(timeLeft)}</div>
-              <div id="score-display" style={{ display: 'block' }}>Score: <span>{score}</span>/{quizQuestionSet.length}</div>
+              <div id="score-display" style={{ display: 'block' }}>Score: <span>{score}</span>/{quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1))}</div>
             </>
           )}
           <button className="btn-admin-header" onClick={() => { setAdminPw(''); setAdminLoginError(''); setScreen('admin-login') }}>🔐 Admin</button>
@@ -903,7 +906,7 @@ export default function QuizApp() {
           <div style={{ maxWidth: 560, margin: '0 auto', padding: '44px 20px', textAlign: 'center' }}>
             <div className="result-circle">
               <div className="result-score">{finalScore}</div>
-              <div className="result-total">out of {quizQuestionSet.length}</div>
+              <div className="result-total">out of {quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1))}</div>
             </div>
             <div className="rank-badge">{resultRank}</div>
             <h2>{resultTitle}</h2>
