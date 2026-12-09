@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import AdminManager from './AdminManager.js'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -367,7 +368,6 @@ const questions = [
 
 const TOTAL_TIME = 22 * 60 + 30
 const Q_TIME = 45
-const ADMIN_PW = 'ivsajaipur2024'
 const OPT_KEYS = ['A', 'B', 'C', 'D']
 
 interface Entry {
@@ -626,12 +626,22 @@ export default function QuizApp() {
   }
 
   // ── Admin ─────────────────────────────────────────────────────────────────
-  const adminLogin = () => {
-    if (adminPw !== ADMIN_PW) { setAdminLoginError('Incorrect password. Try again.'); return }
+  const adminLogin = async () => {
     setAdminLoginError('')
-    setAdminPw('')
-    fetchEntries()
-    setScreen('admin')
+    try {
+      const response = await fetch('/api/admin/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: adminPw }),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Admin login failed.')
+      setAdminPw('')
+      await fetchEntries()
+      setScreen('admin')
+    } catch (error) {
+      setAdminLoginError(error instanceof Error ? error.message : 'Admin login failed.')
+    }
   }
 
   const deleteEntry = async (entry: Entry) => {
@@ -948,9 +958,10 @@ export default function QuizApp() {
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button className="btn btn-primary" onClick={exportCSV}>⬇ Export CSV</button>
                 <button className="btn btn-ghost" onClick={goLeaderboard}>🏆 Leaderboard</button>
-                <button className="btn btn-ghost" onClick={() => setScreen('entry')}>Logout</button>
+                <button className="btn btn-ghost" onClick={async () => { await fetch('/api/admin/session', { method: 'DELETE' }); setScreen('entry') }}>Logout</button>
               </div>
             </div>
+            <AdminManager />
             <div className="admin-stats">
               <div className="stat-card"><div className="stat-num">{entries.length}</div><div className="stat-label">Total Participants</div></div>
               <div className="stat-card"><div className="stat-num">{entries.length ? Math.round(entries.reduce((s, e) => s + e.score, 0) / entries.length) : 0}</div><div className="stat-label">Avg Score</div></div>
