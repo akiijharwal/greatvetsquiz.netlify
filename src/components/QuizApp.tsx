@@ -380,6 +380,9 @@ interface Entry {
   timeSec: number
   rank: string
   ts: number
+  paymentReference?: string
+  paymentStatus?: string
+  registrationFee?: number
 }
 
 function fmtTime(s: number) {
@@ -421,6 +424,7 @@ export default function QuizApp() {
   const [entryEmail, setEntryEmail] = useState('')
   const [entryYear, setEntryYear] = useState('')
   const [entryLc, setEntryLc] = useState('')
+  const [entryPaymentRef, setEntryPaymentRef] = useState('')
   const [formError, setFormError] = useState('')
 
   // Participant info saved at start
@@ -464,6 +468,8 @@ export default function QuizApp() {
   const [editYear, setEditYear] = useState('')
   const [editLc, setEditLc] = useState('')
   const [editScore, setEditScore] = useState(0)
+  const [editPaymentReference, setEditPaymentReference] = useState('')
+  const [editPaymentStatus, setEditPaymentStatus] = useState('not_required')
   const [editError, setEditError] = useState('')
 
   // Sync refs with state
@@ -518,6 +524,9 @@ export default function QuizApp() {
           body: JSON.stringify({
             name: p.name, email: p.email, year: p.year, lc: p.lc,
             score: finalScore, timeSec: finalTime, rank, ts: Date.now(),
+            paymentReference: p.paymentReference || '',
+            paymentStatus: eventConfigRef.current.registrationMode === 'paid' ? 'pending' : 'not_required',
+            registrationFee: eventConfigRef.current.registrationMode === 'paid' ? Number(eventConfigRef.current.registrationFee || 0) : 0,
           }),
         })
       } catch (e) {
@@ -580,8 +589,8 @@ export default function QuizApp() {
 
   // ── Register and start quiz ───────────────────────────────────────────────
   const registerAndStart = () => {
-    if (!entryName || !entryEmail || !entryYear || !entryLc) {
-      setFormError('⚠ Please fill in all fields.')
+    if (!entryName || !entryEmail || !entryYear || !entryLc || (eventConfig.registrationMode === 'paid' && !entryPaymentRef.trim())) {
+      setFormError(eventConfig.registrationMode === 'paid' ? '⚠ Please complete all fields and enter your UPI transaction reference.' : '⚠ Please fill in all fields.')
       return
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entryEmail)) {
@@ -589,7 +598,7 @@ export default function QuizApp() {
       return
     }
     setFormError('')
-    const p = { name: entryName, email: entryEmail, year: entryYear, lc: entryLc }
+    const p = { name: entryName, email: entryEmail, year: entryYear, lc: entryLc, paymentReference: entryPaymentRef.trim() }
     setParticipant(p)
     participantRef.current = p
 
@@ -678,6 +687,8 @@ export default function QuizApp() {
     setEditYear(entry.year)
     setEditLc(entry.lc)
     setEditScore(entry.score)
+    setEditPaymentReference(entry.paymentReference || '')
+    setEditPaymentStatus(entry.paymentStatus || 'not_required')
     setEditError('')
     setEditOpen(true)
   }
@@ -692,7 +703,7 @@ export default function QuizApp() {
       await fetch(`/api/participants/${editEntry.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: editName, email: editEmail, year: editYear, lc: editLc, score: editScore }),
+        body: JSON.stringify({ name: editName, email: editEmail, year: editYear, lc: editLc, score: editScore, paymentReference: editPaymentReference, paymentStatus: editPaymentStatus }),
       })
       setEditOpen(false)
       await fetchEntries()
@@ -992,7 +1003,7 @@ export default function QuizApp() {
               <table className="admin-table">
                 <thead>
                   <tr>
-                    <th>#</th><th>Name</th><th>Email</th><th>Year</th><th>LC</th><th>Score</th><th>%</th><th>Time</th><th>Date</th><th>Actions</th>
+                    <th>#</th><th>Name</th><th>Email</th><th>Year</th><th>College</th><th>Score</th><th>%</th><th>Payment</th><th>Time</th><th>Date</th><th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1008,6 +1019,7 @@ export default function QuizApp() {
                         <td style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={e.lc}>{e.lc}</td>
                         <td><span className="score-pill">{e.score}/30</span></td>
                         <td style={{ color: 'var(--muted)' }}>{pct}%</td>
+                        <td><span className="score-pill">{e.paymentStatus || 'not_required'}</span></td>
                         <td>{fmtTime(e.timeSec)}</td>
                         <td style={{ color: 'var(--muted)', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>{d}</td>
                         <td>
@@ -1045,6 +1057,8 @@ export default function QuizApp() {
               <div className="form-group"><label>LC</label><input type="text" maxLength={80} value={editLc} onChange={e => setEditLc(e.target.value)} /></div>
             </div>
             <div className="form-group"><label>Score (0–30)</label><input type="number" min={0} max={30} value={editScore} onChange={e => setEditScore(parseInt(e.target.value))} /></div>
+            <div className="form-group"><label>UPI transaction reference</label><input type="text" maxLength={120} value={editPaymentReference} onChange={e => setEditPaymentReference(e.target.value)} /></div>
+            <div className="form-group"><label>Payment verification</label><select value={editPaymentStatus} onChange={e => setEditPaymentStatus(e.target.value)}><option value="not_required">Not required</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select></div>
             {editError && <p style={{ color: 'var(--wrong)', fontSize: '0.78rem', marginBottom: 8 }}>{editError}</p>}
             <div className="modal-btns">
               <button className="btn btn-ghost" onClick={() => setEditOpen(false)}>Cancel</button>
@@ -1054,7 +1068,7 @@ export default function QuizApp() {
         </div>
       )}
 
-      <footer>Made with 🐾 by <a href="https://greatvets.in" target="_blank" rel="noreferrer">GreatVets</a> × IVSA Jaipur · Learn. Connect. Grow.</footer>
+      <footer>Made with 🐾 by <a href="https://greatvets.in" target="_blank" rel="noreferrer">GreatVets</a>{eventConfig.partnerEnabled ? ` × ${eventConfig.partnerName}` : ''} · Learn. Connect. Grow.</footer>
     </>
   )
 }
