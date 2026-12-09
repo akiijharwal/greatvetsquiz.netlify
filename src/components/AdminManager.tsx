@@ -32,6 +32,7 @@ export default function AdminManager() {
   useEffect(() => {
     fetch('/api/event-settings').then(r => r.json()).then(v => setSettings({ ...defaults, ...v })).catch(() => setMessage('Could not load event settings.'))
     loadQuestions()
+    loadEvents()
   }, [])
   async function loadEvents() {
     const r = await fetch('/api/events')
