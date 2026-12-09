@@ -12,7 +12,7 @@ ALTER TABLE "quiz_questions" ADD COLUMN IF NOT EXISTS "event_id" integer;
 
 -- Preserve the existing competition and its exact settings as a legacy event.
 INSERT INTO "quiz_events" ("name", "status", "is_active", "settings")
-SELECT COALESCE(NULLIF("event_name", ''), 'Legacy GreatVets Quiz'), 'archived', true, to_jsonb(s)
+SELECT COALESCE(NULLIF("event_name", ''), 'Legacy GreatVets Quiz'), 'active', true, to_jsonb(s)
 FROM "event_settings" s
 WHERE NOT EXISTS (SELECT 1 FROM "quiz_events");
 
