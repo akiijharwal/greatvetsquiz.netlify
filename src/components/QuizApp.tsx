@@ -841,6 +841,15 @@ export default function QuizApp() {
                   <input type="text" placeholder="e.g. RAJUVAS Bikaner" maxLength={80} value={entryLc} onChange={e => setEntryLc(e.target.value)} />
                 </div>
               </div>
+              {eventConfig.registrationMode === 'paid' && <div style={{ background: '#101820', border: '1px solid #34414b', borderRadius: 12, padding: 16, margin: '14px 0' }}>
+                <h3 style={{ color: 'var(--green)', marginTop: 0 }}>Registration fee: ₹{eventConfig.registrationFee}</h3>
+                {eventConfig.upiQrUrl && <img src={eventConfig.upiQrUrl} alt="UPI payment QR code" style={{ display: 'block', width: 190, maxWidth: '100%', margin: '10px auto', borderRadius: 8, background: '#fff', padding: 8 }} />}
+                {eventConfig.upiId && <p style={{ textAlign: 'center', color: '#fff' }}>UPI ID: <strong>{eventConfig.upiId}</strong></p>}
+                <p style={{ color: 'var(--muted)', fontSize: 13 }}>{eventConfig.paymentInstructions || 'Pay using the QR code or UPI ID, then enter your transaction reference below.'}</p>
+                <label>UPI transaction reference / UTR *</label>
+                <input type="text" placeholder="Enter payment reference" maxLength={120} value={entryPaymentRef} onChange={e => setEntryPaymentRef(e.target.value)} />
+                <p style={{ color: 'var(--muted)', fontSize: 11, marginTop: 7 }}>Payment remains pending until a GreatVets admin verifies it.</p>
+              </div>}
               {formError && <p style={{ color: 'var(--wrong)', fontSize: '0.78rem', marginBottom: 8 }}>{formError}</p>}
               <button className="btn btn-primary btn-full" onClick={registerAndStart}>Register &amp; Start Quiz →</button>
             </div>
