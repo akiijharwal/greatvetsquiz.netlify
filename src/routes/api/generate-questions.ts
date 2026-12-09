@@ -6,19 +6,19 @@ import { isAdminRequest } from '../../server/admin-auth.js'
 
 type GeneratedQuestion = { category: string; question: string; options: string[]; correctOption: number; explanation: string; difficulty: 'easy' | 'medium' | 'hard' }
 const responseSchema = {
-  type: 'OBJECT',
+  type: 'object',
   properties: {
     questions: {
-      type: 'ARRAY',
+      type: 'array',
       items: {
-        type: 'OBJECT',
+        type: 'object',
         properties: {
-          category: { type: 'STRING' },
-          question: { type: 'STRING' },
-          options: { type: 'ARRAY', items: { type: 'STRING' } },
-          correctOption: { type: 'INTEGER' },
-          explanation: { type: 'STRING' },
-          difficulty: { type: 'STRING', enum: ['easy', 'medium', 'hard'] },
+          category: { type: 'string' },
+          question: { type: 'string' },
+          options: { type: 'array', items: { type: 'string' } },
+          correctOption: { type: 'integer' },
+          explanation: { type: 'string' },
+          difficulty: { type: 'string', enum: ['easy', 'medium', 'hard'] },
         },
         required: ['category', 'question', 'options', 'correctOption', 'explanation', 'difficulty'],
       },
@@ -90,7 +90,7 @@ export const Route = createFileRoute('/api/generate-questions')({
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', responseSchema, maxOutputTokens: 12000 },
+            generationConfig: { responseMimeType: 'application/json', responseJsonSchema: responseSchema, maxOutputTokens: 12000 },
           }),
           signal: AbortSignal.timeout(90000),
         })
