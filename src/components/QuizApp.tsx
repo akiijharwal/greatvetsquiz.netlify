@@ -773,19 +773,18 @@ export default function QuizApp() {
       {/* HEADER */}
       <header>
         <div className="logo-wrap">
-          <img className="logo-img" src="https://i.imgur.com/wEhe1Be.png" alt="GreatVets" />
-          <div className="logo-divider" />
-          <img className="logo-img" src="https://i.imgur.com/1ABaJBZ.png" alt="IVSA Jaipur" />
+          <img className="logo-img" src={eventConfig.greatvetsLogoUrl || "https://i.imgur.com/wEhe1Be.png"} alt="GreatVets" />
+          {eventConfig.partnerEnabled && <><div className="logo-divider" /><img className="logo-img" src={eventConfig.partnerLogoUrl || "https://i.imgur.com/1ABaJBZ.png"} alt={eventConfig.partnerName || "Collaboration partner"} /></>}
         </div>
         <div className="brand-block">
-          <div className="brand">Great<span>Vets</span> <span style={{ color: 'var(--muted)', fontWeight: 300 }}>×</span> <span style={{ color: '#fff' }}>IVSA Jaipur</span></div>
-          <div className="brand-sub">Veterinary Science Quiz</div>
+          <div className="brand">Great<span>Vets</span>{eventConfig.partnerEnabled && <> <span style={{ color: 'var(--muted)', fontWeight: 300 }}>×</span> <span style={{ color: '#fff' }}>{eventConfig.partnerName}</span></>}</div>
+          <div className="brand-sub">{eventConfig.subtitle}</div>
         </div>
         <div className="header-right">
           {screen === 'quiz' && (
             <>
               <div id="timer" style={{ display: 'block', color: timeLeft <= 120 ? '#FF4D4D' : 'var(--warn)' }}>⏱ {fmtTime(timeLeft)}</div>
-              <div id="score-display" style={{ display: 'block' }}>Score: <span>{score}</span>/30</div>
+              <div id="score-display" style={{ display: 'block' }}>Score: <span>{score}</span>/{quizQuestionSet.length}</div>
             </>
           )}
           <button className="btn-admin-header" onClick={() => { setAdminPw(''); setAdminLoginError(''); setScreen('admin-login') }}>🔐 Admin</button>
@@ -799,13 +798,12 @@ export default function QuizApp() {
           <div style={{ maxWidth: 540, margin: '0 auto', padding: '36px 20px' }}>
             <div className="entry-hero">
               <div className="entry-logos">
-                <img className="entry-logo-img" src="https://i.imgur.com/wEhe1Be.png" alt="GreatVets" />
-                <div className="entry-logo-divider">×</div>
-                <img className="entry-logo-img" src="https://i.imgur.com/1ABaJBZ.png" alt="IVSA Jaipur" />
+                <img className="entry-logo-img" src={eventConfig.greatvetsLogoUrl || "https://i.imgur.com/wEhe1Be.png"} alt="GreatVets" />
+                {eventConfig.partnerEnabled && <><div className="entry-logo-divider">×</div><img className="entry-logo-img" src={eventConfig.partnerLogoUrl || "https://i.imgur.com/1ABaJBZ.png"} alt={eventConfig.partnerName || "Collaboration partner"} /></>}
               </div>
-              <div className="entry-tag">GreatVets × IVSA Jaipur</div>
-              <h1>Veterinary Science<br /><em>Challenge</em></h1>
-              <p>30 high-yield questions across veterinary anatomy, physiology, pathology, medicine, surgery, reproduction &amp; One Health.</p>
+              <div className="entry-tag">GreatVets{eventConfig.partnerEnabled ? ` × ${eventConfig.partnerName}` : ''}</div>
+              <h1>{eventConfig.title}</h1>
+              <p>{eventConfig.description || `${quizQuestionSet.length} questions across veterinary science.`}</p>
             </div>
             <div className="entry-form">
               <h3>📋 Participant Registration</h3>
@@ -837,8 +835,8 @@ export default function QuizApp() {
             </div>
             <div className="entry-rules">
               <div className="rule-pill"><span>30</span> Questions, 1 at a time</div>
-              <div className="rule-pill"><span>22:30</span> Total time limit</div>
-              <div className="rule-pill"><span>45s</span> Per question timer</div>
+              <div className="rule-pill"><span>{fmtTime(eventConfig.totalTimeSeconds || TOTAL_TIME)}</span> Total time limit</div>
+              <div className="rule-pill"><span>{eventConfig.questionTimeSeconds || Q_TIME}s</span> Per question timer</div>
               <div className="rule-pill"><span>+1</span> per correct answer</div>
               <div className="rule-pill"><span>💡</span> Explanations after each</div>
               <div className="rule-pill"><span>🏆</span> Live leaderboard at end</div>
