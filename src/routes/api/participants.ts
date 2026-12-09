@@ -22,13 +22,13 @@ export const Route = createFileRoute('/api/participants')({
       POST: async ({ request }) => {
         try {
           const body = await request.json()
-          const { name, email, year, lc, score, timeSec, rank, ts } = body
+          const { name, email, year, lc, score, timeSec, rank, ts, paymentReference, paymentStatus, registrationFee } = body
           if (!name || !email || !year || !lc || score === undefined || !timeSec || !ts) {
             return Response.json({ error: 'Missing required fields' }, { status: 400 })
           }
           const [inserted] = await db
             .insert(participants)
-            .values({ name, email, year, lc, score, timeSec, rank: rank ?? '', ts })
+            .values({ name, email, year, lc, score, timeSec, rank: rank ?? '', ts, paymentReference: String(paymentReference ?? '').slice(0, 120), paymentStatus: ['pending', 'verified', 'rejected', 'not_required'].includes(paymentStatus) ? paymentStatus : 'not_required', registrationFee: Math.max(0, Math.floor(Number(registrationFee) || 0)) })
             .returning()
           return Response.json(inserted, { status: 201 })
         } catch (e) {
