@@ -1,52 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { db } from '../../../db/index.js'
-import { participants, eventSettings } from '../../../db/schema.js'
+import { participants, quizEvents } from '../../../db/schema.js'
 import { isAdminRequest } from '../../server/admin-auth.js'
-import { desc, asc } from 'drizzle-orm'
-
-export const Route = createFileRoute('/api/participants')({
-  server: {
-    handlers: {
-      GET: async ({ request }) => {
-        try {
-          const ordering = [desc(participants.score), asc(participants.timeSec)] as const
-          if (await isAdminRequest(request)) {
-            const rows = await db.select().from(participants).orderBy(...ordering)
-            return Response.json(rows)
-          }
-          const rows = await db.select({
-            id: participants.id, name: participants.name, year: participants.year, lc: participants.lc,
-            score: participants.score, timeSec: participants.timeSec, rank: participants.rank, ts: participants.ts,
-          }).from(participants).orderBy(...ordering)
-          return Response.json(rows)
-        } catch (e) {
-          console.error(e)
-          return Response.json({ error: 'Failed to fetch participants' }, { status: 500 })
-        }
-      },
-
-      POST: async ({ request }) => {
-        try {
-          const body = await request.json()
-          const { name, email, year, lc, score, timeSec, rank, ts, paymentReference } = body
-          if (!name || !email || !year || !lc || score === undefined || !timeSec || !ts) {
-            return Response.json({ error: 'Missing required fields' }, { status: 400 })
-          }
-          const [config] = await db.select().from(eventSettings).limit(1)
-          const paidEvent = config?.registrationMode === 'paid' && Number(config.registrationFee) > 0
-          if (paidEvent && !String(paymentReference || '').trim()) {
-            return Response.json({ error: 'Payment reference is required for this event.' }, { status: 400 })
-          }
-          const [inserted] = await db
-            .insert(participants)
-            .values({ name, email, year, lc, score, timeSec, rank: rank ?? '', ts, paymentReference: String(paymentReference ?? '').slice(0, 120), paymentStatus: paidEvent ? 'pending' : 'not_required', registrationFee: paidEvent ? config!.registrationFee : 0 })
-            .returning()
-          return Response.json(inserted, { status: 201 })
-        } catch (e) {
-          console.error(e)
-          return Response.json({ error: 'Failed to save participant' }, { status: 500 })
-        }
-      },
-    },
-  },
-})
+import { desc, asc, eq } from 'drizzle-orm'
+async function active(){const[e]=await db.select({id:quizEvents.id,settings:quizEvents.settings}).from(quizEvents).where(eq(quizEvents.isActive,true)).limit(1);return e}
+export const Route=createFileRoute('/api/participants')({server:{handlers:{
+GET:async({request})=>{try{const admin=await isAdminRequest(request),eventId=Number(new URL(request.url).searchParams.get('eventId'))||(await active())?.id;if(!eventId)return Response.json([]);const order=[desc(participants.score),asc(participants.timeSec)] as const;if(admin)return Response.json(await db.select().from(participants).where(eq(participants.eventId,eventId)).orderBy(...order));return Response.json(await db.select({id:participants.id,name:participants.name,year:participants.year,lc:participants.lc,score:participants.score,timeSec:participants.timeSec,rank:participants.rank,ts:participants.ts}).from(participants).where(eq(participants.eventId,eventId)).orderBy(...order))}catch(e){console.error(e);return Response.json({error:'Failed to fetch participants'},{status:500})}},
+POST:async({request})=>{try{const b=await request.json(),{name,email,year,lc,score,timeSec,rank,ts,paymentReference}=b,e=await active();if(!e)return Response.json({error:'No active quiz event.'},{status:409});if(!name||!email||!year||!lc||score===undefined||!timeSec||!ts)return Response.json({error:'Missing required fields'},{status:400});const s=e.settings as any,paid=s?.registrationMode==='paid'&&Number(s.registrationFee)>0;if(paid&&!String(paymentReference||'').trim())return Response.json({error:'Payment reference is required for this event.'},{status:400});const[r]=await db.insert(participants).values({eventId:e.id,name,email,year,lc,score,timeSec,rank:rank??'',ts,paymentReference:String(paymentReference??'').slice(0,120),paymentStatus:paid?'pending':'not_required',registrationFee:paid?Number(s.registrationFee):0}).returning();return Response.json(r,{status:201})}catch(e){console.error(e);return Response.json({error:'Failed to save participant'},{status:500})}}
+}}})
