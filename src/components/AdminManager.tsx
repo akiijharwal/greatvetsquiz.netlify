@@ -7,7 +7,8 @@ type Settings = {
   registrationMode: 'free' | 'paid'; registrationFee: number; upiId: string; upiQrUrl: string; paymentInstructions: string
   totalTimeSeconds: number; questionTimeSeconds: number; questionCount: number; marksPerQuestion: number; negativeMarks: number
 }
-type QuizEvent = { id: number; name: string; status: string; isActive: boolean; createdAt?: string }\ntype Question = { id?: number; category: string; question: string; options: string[]; correctOption: number; explanation: string; difficulty: string; status: string }
+type QuizEvent = { id: number; name: string; status: string; isActive: boolean; createdAt?: string }
+type Question = { id?: number; category: string; question: string; options: string[]; correctOption: number; explanation: string; difficulty: string; status: string }
 const defaults: Settings = {
   title: 'GreatVets Quiz Championship', subtitle: 'Veterinary Science Challenge', description: '',
   eventName: 'GreatVets Quiz Championship', eventDate: '', greatvetsLogoUrl: 'https://i.imgur.com/wEhe1Be.png',
@@ -22,7 +23,8 @@ const button: React.CSSProperties = { border: 0, borderRadius: 8, padding: '10px
 
 export default function AdminManager() {
   const [settings, setSettings] = useState<Settings>(defaults)
-  const [questions, setQuestions] = useState<Question[]>([])\n  const [events, setEvents] = useState<QuizEvent[]>([])
+  const [questions, setQuestions] = useState<Question[]>([])
+  const [events, setEvents] = useState<QuizEvent[]>([])
   const [draft, setDraft] = useState<Question>({ category: 'General Veterinary Science', question: '', options: ['', '', '', ''], correctOption: 0, explanation: '', difficulty: 'medium', status: 'draft' })
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -31,7 +33,21 @@ export default function AdminManager() {
     fetch('/api/event-settings').then(r => r.json()).then(v => setSettings({ ...defaults, ...v })).catch(() => setMessage('Could not load event settings.'))
     loadQuestions()
   }, [])
-  async function loadEvents() {\n    const r = await fetch('/api/events')\n    if (r.ok) setEvents(await r.json())\n  }\n  async function activateEvent(id: number) {\n    setBusy(true); setMessage('')\n    try { const r = await fetch('/api/events', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action: 'activate' }) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Could not activate event'); const s = await fetch('/api/event-settings').then(x => x.json()); setSettings({ ...defaults, ...s }); await loadEvents(); await loadQuestions(); setMessage('Active event switched. Its settings and question bank are now loaded.') } catch(e) { setMessage(e instanceof Error ? e.message : 'Could not activate event.') } finally { setBusy(false) }\n  }\n  async function createEvent() {\n    const name = window.prompt('Name for the new GreatVets quiz event:')\n    if (!name?.trim()) return\n    setBusy(true); setMessage('')\n    try { const r = await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim() }) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Could not create event'); await activateEvent(d.id); setMessage('New event created and activated. Review its settings before announcing registration.') } catch(e) { setMessage(e instanceof Error ? e.message : 'Could not create event.') } finally { setBusy(false) }\n  }\n  async function loadQuestions() {
+  async function loadEvents() {
+    const r = await fetch('/api/events')
+    if (r.ok) setEvents(await r.json())
+  }
+  async function activateEvent(id: number) {
+    setBusy(true); setMessage('')
+    try { const r = await fetch('/api/events', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action: 'activate' }) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Could not activate event'); const s = await fetch('/api/event-settings').then(x => x.json()); setSettings({ ...defaults, ...s }); await loadEvents(); await loadQuestions(); setMessage('Active event switched. Its settings and question bank are now loaded.') } catch(e) { setMessage(e instanceof Error ? e.message : 'Could not activate event.') } finally { setBusy(false) }
+  }
+  async function createEvent() {
+    const name = window.prompt('Name for the new GreatVets quiz event:')
+    if (!name?.trim()) return
+    setBusy(true); setMessage('')
+    try { const r = await fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim() }) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Could not create event'); await activateEvent(d.id); setMessage('New event created and activated. Review its settings before announcing registration.') } catch(e) { setMessage(e instanceof Error ? e.message : 'Could not create event.') } finally { setBusy(false) }
+  }
+  async function loadQuestions() {
     const r = await fetch('/api/questions')
     if (r.ok) setQuestions(await r.json())
   }
