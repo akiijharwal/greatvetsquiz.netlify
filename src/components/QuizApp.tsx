@@ -401,6 +401,7 @@ type Screen = 'entry' | 'quiz' | 'result' | 'leaderboard' | 'admin-login' | 'adm
 
 export default function QuizApp() {
   const [screen, setScreen] = useState<Screen>('entry')
+  const [savedParticipantId, setSavedParticipantId] = useState<number | null>(null)
 
   const [eventConfig, setEventConfig] = useState<any>({ title: 'GreatVets Quiz Championship', subtitle: 'Veterinary Science Challenge', description: '', greatvetsLogoUrl: 'https://i.imgur.com/wEhe1Be.png', partnerEnabled: false, partnerName: '', partnerLogoUrl: '', totalTimeSeconds: TOTAL_TIME, questionTimeSeconds: Q_TIME, questionCount: 30 })
   const eventConfigRef = useRef(eventConfig)
@@ -519,7 +520,7 @@ export default function QuizApp() {
     const p = participantRef.current
     if (p) {
       try {
-        await fetch('/api/participants', {
+        const response = await fetch('/api/participants', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -530,6 +531,9 @@ export default function QuizApp() {
             registrationFee: eventConfigRef.current.registrationMode === 'paid' ? Number(eventConfigRef.current.registrationFee || 0) : 0,
           }),
         })
+        if (!response.ok) throw new Error('Result could not be saved. Certificate is unavailable until the result is recorded.')
+        const saved = await response.json()
+        setSavedParticipantId(Number(saved.id) || null)
       } catch (e) {
         console.error('Failed to save result:', e)
       }
@@ -735,6 +739,42 @@ export default function QuizApp() {
     URL.revokeObjectURL(url)
   }
 
+  const printCertificate = () => {
+    if (!savedParticipantId) return
+    const p = participantRef.current
+    if (!p) return
+    const esc = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] || char))
+    const config = eventConfigRef.current
+    const total = quizQuestionSetRef.current.length * Math.max(1, Number(config.marksPerQuestion || 1))
+    const certificateNo = `GV-${new Date().getFullYear()}-${String(savedParticipantId).padStart(6, '0')}`
+    const dateLabel = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+    const popup = window.open('', '_blank')
+    if (!popup) { alert('Please allow pop-ups to print your certificate.'); return }
+    popup.opener = null
+    popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>GreatVets Certificate</title><style>
+      @page{size:landscape;margin:12mm}*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#172019;font-family:Georgia,'Times New Roman',serif}
+      .sheet{min-height:180mm;border:8px double #263b25;padding:18mm 20mm;text-align:center;position:relative;background:#fff}
+      .brand{font:800 18px Arial,sans-serif;letter-spacing:5px;color:#4b751e;text-transform:uppercase}
+      .eyebrow{font:700 11px Arial,sans-serif;letter-spacing:4px;text-transform:uppercase;margin-top:18px;color:#66735f}
+      h1{font-size:42px;margin:12px 0;color:#1e3020;font-weight:500}
+      .name{font-size:34px;font-weight:700;border-bottom:1px solid #9aaa8e;display:inline-block;padding:0 30px 8px;margin:12px 0}
+      .copy{font:16px/1.7 Arial,sans-serif;color:#39463a;max-width:760px;margin:12px auto}
+      .event{font-weight:700;color:#263b25}
+      .score{font:700 16px Arial,sans-serif;margin:16px auto;color:#4b751e}
+      .footer{display:flex;justify-content:space-between;align-items:end;margin-top:28px;font:11px Arial,sans-serif;color:#536050}
+      .seal{border:2px solid #78945c;border-radius:50%;width:72px;height:72px;display:grid;place-items:center;margin:0 auto;color:#4b751e;font:700 10px Arial,sans-serif;letter-spacing:1px}
+      @media print{body{background:#fff}.sheet{min-height:0;height:180mm}}
+    </style></head><body><main class="sheet">
+      <div class="brand">GreatVets</div><div class="eyebrow">Certificate of Participation</div><h1>Certificate</h1>
+      <p class="copy">This certificate is proudly presented to</p><div class="name">${esc(p.name)}</div>
+      <p class="copy">for successfully completing the <span class="event">${esc(config.eventName || config.title || 'GreatVets Quiz Championship')}</span>, an online veterinary science knowledge competition organised by GreatVets.</p>
+      <div class="score">Score: ${esc(score)} / ${esc(total)} &nbsp; · &nbsp; Time: ${esc(fmtTime(finalTimeTaken))}</div>
+      <div class="seal">GREAT<br>VETS</div>
+      <div class="footer"><span>Certificate ID: ${esc(certificateNo)}</span><span>Issued: ${esc(dateLabel)}</span><span>greatvets.in</span></div>
+    </main><script>window.onload=()=>setTimeout(()=>window.print(),350)</script></body></html>`)
+    popup.document.close()
+  }
+
   const retakeQuiz = () => {
     setEntryName(participant?.name || '')
     setEntryEmail(participant?.email || '')
@@ -919,7 +959,9 @@ export default function QuizApp() {
             <div className="result-btns">
               <button className="btn btn-primary" onClick={goLeaderboard}>View Leaderboard 🏆</button>
               <button className="btn btn-ghost" onClick={() => setScreen('quiz')}>Review Answers</button>
+              {savedParticipantId && <button className="btn btn-primary" onClick={printCertificate}>Print / Save Certificate</button>}
             </div>
+            {!savedParticipantId && <p style={{ color: 'var(--muted)', fontSize: '0.78rem', marginTop: 12 }}>Your result could not be recorded, so a certificate is not available yet.</p>}
           </div>
         </div>
       )}
