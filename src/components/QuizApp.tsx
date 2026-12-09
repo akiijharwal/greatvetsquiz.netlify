@@ -399,6 +399,23 @@ type Screen = 'entry' | 'quiz' | 'result' | 'leaderboard' | 'admin-login' | 'adm
 export default function QuizApp() {
   const [screen, setScreen] = useState<Screen>('entry')
 
+  const [eventConfig, setEventConfig] = useState<any>({ title: 'GreatVets Quiz Championship', subtitle: 'Veterinary Science Challenge', description: '', greatvetsLogoUrl: 'https://i.imgur.com/wEhe1Be.png', partnerEnabled: false, partnerName: '', partnerLogoUrl: '', totalTimeSeconds: TOTAL_TIME, questionTimeSeconds: Q_TIME, questionCount: 30 })
+  const eventConfigRef = useRef(eventConfig)
+  const [quizQuestionSet, setQuizQuestionSet] = useState(questions)
+  const quizQuestionSetRef = useRef(questions)
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/event-settings').then(r => r.json()).catch(() => null),
+      fetch('/api/quiz-questions').then(r => r.json()).catch(() => []),
+    ]).then(([config, published]) => {
+      if (config) { setEventConfig((current: any) => ({ ...current, ...config })); eventConfigRef.current = { ...eventConfigRef.current, ...config } }
+      if (Array.isArray(published) && published.length) {
+        const selected = published.slice(0, Number(config?.questionCount || 30)).map((q: any) => ({ cat: q.category, q: q.question, opts: q.options, ans: q.correctOption, exp: q.explanation }))
+        if (selected.length) { setQuizQuestionSet(selected); quizQuestionSetRef.current = selected }
+      }
+    })
+  }, [])
+
   // Entry form
   const [entryName, setEntryName] = useState('')
   const [entryEmail, setEntryEmail] = useState('')
@@ -475,7 +492,8 @@ export default function QuizApp() {
     if (mainTimerRef.current) clearInterval(mainTimerRef.current)
     if (qTimerRef.current) clearInterval(qTimerRef.current)
 
-    const pct = Math.round((finalScore / 30) * 100)
+    const activeQuestions = quizQuestionSetRef.current
+    const pct = Math.round((finalScore / Math.max(1, activeQuestions.length)) * 100)
     let rank: string, title: string, msg: string
     if (pct >= 90) { rank = '🏆 VETERINARY SCHOLAR'; title = 'Outstanding!'; msg = 'Excellent command of veterinary science. GreatVets salutes you!' }
     else if (pct >= 75) { rank = '🥇 CLINICAL ACHIEVER'; title = 'Excellent Work!'; msg = "Strong performance. Review the missed questions and you're exam-ready." }
@@ -483,7 +501,7 @@ export default function QuizApp() {
     else if (pct >= 40) { rank = '🥉 VET SCIENCE LEARNER'; title = 'Keep Going!'; msg = "You're building knowledge. Revisit the explanations carefully." }
     else { rank = '📚 VET SCIENCE BEGINNER'; title = 'Just Getting Started!'; msg = "Every strong clinician starts with the basics. Review and try again!" }
 
-    const wrong = finalAnswers.filter((a, i) => a !== null && a !== -1 && a !== questions[i].ans).length
+    const wrong = finalAnswers.filter((a, i) => a !== null && a !== -1 && a !== activeQuestions[i]?.ans).length
     setFinalTimeTaken(finalTime)
     finalScoreRef.current = finalScore
     finalTimeRef.current = finalTime
@@ -517,8 +535,8 @@ export default function QuizApp() {
   // ── Start main timer ──────────────────────────────────────────────────────
   const startMainTimer = useCallback(() => {
     if (mainTimerRef.current) clearInterval(mainTimerRef.current)
-    let remaining = TOTAL_TIME
-    setTimeLeft(TOTAL_TIME)
+    let remaining = eventConfigRef.current.totalTimeSeconds || TOTAL_TIME
+    setTimeLeft(remaining)
     mainTimerRef.current = setInterval(() => {
       remaining--
       setTimeLeft(remaining)
@@ -534,8 +552,8 @@ export default function QuizApp() {
   // ── Start per-question timer ──────────────────────────────────────────────
   const startQTimer = useCallback((qIndex: number) => {
     if (qTimerRef.current) clearInterval(qTimerRef.current)
-    let remaining = Q_TIME
-    setQTimeLeft(Q_TIME)
+    let remaining = eventConfigRef.current.questionTimeSeconds || Q_TIME
+    setQTimeLeft(remaining)
     qTimerRef.current = setInterval(() => {
       remaining--
       setQTimeLeft(remaining)
@@ -548,7 +566,7 @@ export default function QuizApp() {
         setAnswers([...snap])
         setTimeout(() => {
           const next = qIndex + 1
-          if (next < 30) {
+          if (next < quizQuestionSetRef.current.length) {
             currentRef.current = next
             setCurrent(next)
             startQTimer(next)
@@ -576,7 +594,7 @@ export default function QuizApp() {
     participantRef.current = p
 
     // Reset quiz
-    const freshAnswers = new Array(30).fill(null)
+    const freshAnswers = new Array(quizQuestionSetRef.current.length).fill(null)
     answersRef.current = freshAnswers
     scoreRef.current = 0
     currentRef.current = 0
@@ -601,7 +619,7 @@ export default function QuizApp() {
     answersRef.current = snap
     setAnswers([...snap])
 
-    if (optIdx === questions[idx].ans) {
+    if (optIdx === quizQuestionSetRef.current[idx].ans) {
       scoreRef.current++
       setScore(scoreRef.current)
     }
@@ -610,7 +628,7 @@ export default function QuizApp() {
   // ── Navigate to next question ─────────────────────────────────────────────
   const goNext = () => {
     const next = currentRef.current + 1
-    if (next < 30) {
+    if (next < quizQuestionSetRef.current.length) {
       currentRef.current = next
       setCurrent(next)
       if (answersRef.current[next] === null) startQTimer(next)
@@ -834,15 +852,15 @@ export default function QuizApp() {
         <div id="quiz-screen" className="screen active">
           <div className="progress-bar-wrap">
             <div className="q-per-timer">
-              <span className="q-per-timer-label">Question {current + 1} of 30</span>
+              <span className="q-per-timer-label">Question {current + 1} of {quizQuestionSet.length}</span>
               <span className="q-per-timer-label" style={{ color: qTimeLeft <= 10 ? 'var(--wrong)' : 'var(--warn)' }}>{qTimeLeft}s</span>
             </div>
             <div className="q-per-timer-bar">
-              <div className="q-per-timer-fill" style={{ width: `${(qTimeLeft / Q_TIME) * 100}%`, background: qTimeLeft <= 10 ? 'var(--wrong)' : 'var(--green)' }} />
+              <div className="q-per-timer-fill" style={{ width: `${(qTimeLeft / Math.max(1, eventConfig.questionTimeSeconds || Q_TIME)) * 100}%`, background: qTimeLeft <= 10 ? 'var(--wrong)' : 'var(--green)' }} />
             </div>
             <div className="progress-labels">
               <span>Overall Progress</span>
-              <span>{Math.round((current / 30) * 100)}%</span>
+              <span>{Math.round((current / Math.max(1, quizQuestionSet.length)) * 100)}%</span>
             </div>
             <div className="progress-track">
               <div className="progress-fill" style={{ width: `${(current / 30) * 100}%` }} />
@@ -850,11 +868,12 @@ export default function QuizApp() {
           </div>
           <main style={{ maxWidth: 700, margin: '0 auto', padding: '20px 20px 70px' }}>
             <QuestionCard
-              q={questions[current]}
+              q={quizQuestionSet[current]}
               idx={current}
               answered={answers[current]}
               onSelect={selectAnswer}
               onNext={goNext}
+              total={quizQuestionSet.length}
             />
           </main>
         </div>
@@ -866,7 +885,7 @@ export default function QuizApp() {
           <div style={{ maxWidth: 560, margin: '0 auto', padding: '44px 20px', textAlign: 'center' }}>
             <div className="result-circle">
               <div className="result-score">{finalScore}</div>
-              <div className="result-total">out of 30</div>
+              <div className="result-total">out of {quizQuestionSet.length}</div>
             </div>
             <div className="rank-badge">{resultRank}</div>
             <h2>{resultTitle}</h2>
@@ -1049,12 +1068,14 @@ function QuestionCard({
   answered,
   onSelect,
   onNext,
+  total,
 }: {
   q: (typeof questions)[0]
   idx: number
   answered: number | null
   onSelect: (i: number) => void
   onNext: () => void
+  total: number
 }) {
   const isAnswered = answered !== null
   const autoSkip = answered === -1
@@ -1089,12 +1110,12 @@ function QuestionCard({
             : <><strong>💡 Explanation:</strong> {q.exp}</>}
         </div>
       )}
-      {isAnswered && idx < 29 && (
+      {isAnswered && idx < total - 1 && (
         <div className="nav-row">
           <button className="btn btn-primary" onClick={onNext}>Next →</button>
         </div>
       )}
-      {isAnswered && idx === 29 && (
+      {isAnswered && idx === total - 1 && (
         <div className="nav-row">
           <button className="btn btn-primary" onClick={onNext}>Submit Quiz →</button>
         </div>
