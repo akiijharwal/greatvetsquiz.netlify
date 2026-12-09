@@ -7,7 +7,7 @@ import { desc, asc } from 'drizzle-orm'
 export const Route = createFileRoute('/api/participants')({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }) => {
         try {
           const ordering = [desc(participants.score), asc(participants.timeSec)] as const
           if (await isAdminRequest(request)) {
