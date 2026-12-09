@@ -723,7 +723,7 @@ export default function QuizApp() {
       `"${(e.year || '').replace(/"/g, '""')}"`,
       `"${(e.lc || '').replace(/"/g, '""')}"`,
       e.score,
-      Math.round((e.score / 30) * 100) + '%',
+      Math.round((e.score / Math.max(1, Number(eventConfigRef.current.questionCount || 30) * Math.max(1, Number(eventConfigRef.current.marksPerQuestion || 1)))) * 100) + '%',
       fmtTime(e.timeSec),
       e.ts ? `"${new Date(e.ts).toLocaleString('en-IN')}"` : '',
     ])
@@ -745,7 +745,7 @@ export default function QuizApp() {
 
   // ── Result computations ───────────────────────────────────────────────────
   const finalScore = score
-  const wrong = answers.filter((a, i) => a !== null && a !== -1 && a !== questions[i].ans).length
+  const wrong = answers.filter((a, i) => a !== null && a !== -1 && a !== quizQuestionSet[i]?.ans).length
 
   // ── Leaderboard rendering ─────────────────────────────────────────────────
   const renderPodium = () => {
@@ -760,14 +760,14 @@ export default function QuizApp() {
     const dispM = top3.length === 1 ? [medals[0]] : top3.length === 2 ? [medals[1], medals[0]] : [medals[1], medals[0], medals[2]]
     return disp.map((e, i) => {
       const m = dispM[i]
-      const pct = Math.round((e.score / 30) * 100)
+      const pct = Math.round((e.score / Math.max(1, quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1)))) * 100)
       const isYou = participant?.name === e.name && e.ts && (Date.now() - e.ts) < 15000
       return (
         <div key={e.id ?? i} className={`podium-card ${m.cls}`}>
           <div className="podium-medal">{m.medal}</div>
           <div className="podium-name">{e.name}{isYou && <span className="you-tag">YOU</span>}</div>
           <div className="podium-info">{e.year}<br />{e.lc}</div>
-          <div className="podium-score" style={{ color: m.scoreColor }}>{e.score}/30</div>
+          <div className="podium-score" style={{ color: m.scoreColor }}>{e.score}/{quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1))}</div>
           <div className="podium-pct">{pct}% · {fmtTime(e.timeSec)}</div>
         </div>
       )
@@ -884,7 +884,7 @@ export default function QuizApp() {
               <span>{Math.round((current / Math.max(1, quizQuestionSet.length)) * 100)}%</span>
             </div>
             <div className="progress-track">
-              <div className="progress-fill" style={{ width: `${(current / 30) * 100}%` }} />
+              <div className="progress-fill" style={{ width: `${(current / Math.max(1, quizQuestionSet.length)) * 100}%` }} />
             </div>
           </div>
           <main style={{ maxWidth: 700, margin: '0 auto', padding: '20px 20px 70px' }}>
@@ -943,7 +943,7 @@ export default function QuizApp() {
                 </div>
                 <div>
                   {entries.map((e, i) => {
-                    const pct = Math.round((e.score / 30) * 100)
+                    const pct = Math.round((e.score / Math.max(1, quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1)))) * 100)
                     const b = getRankBadge(pct)
                     const isYou = participant?.name === e.name && e.ts && (Date.now() - e.ts) < 15000
                     return (
@@ -954,7 +954,7 @@ export default function QuizApp() {
                           <div className="lb-sub">{fmtTime(e.timeSec)}</div>
                         </div>
                         <div className="lb-year">{e.year}</div>
-                        <div className="lb-score-val">{e.score}/30</div>
+                        <div className="lb-score-val">{e.score}/{quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1))}</div>
                         <div><span className={`lb-badge ${b.cls}`}>{b.label}</span></div>
                       </div>
                     )
@@ -1020,7 +1020,7 @@ export default function QuizApp() {
                 </thead>
                 <tbody>
                   {filteredEntries.map((e, i) => {
-                    const pct = Math.round((e.score / 30) * 100)
+                    const pct = Math.round((e.score / Math.max(1, quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1)))) * 100)
                     const d = e.ts ? new Date(e.ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'
                     return (
                       <tr key={e.id ?? i}>
@@ -1029,7 +1029,7 @@ export default function QuizApp() {
                         <td style={{ color: 'var(--muted)', fontSize: '0.78rem' }}>{e.email || '—'}</td>
                         <td>{e.year}</td>
                         <td style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={e.lc}>{e.lc}</td>
-                        <td><span className="score-pill">{e.score}/30</span></td>
+                        <td><span className="score-pill">{e.score}/{quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1))}</span></td>
                         <td style={{ color: 'var(--muted)' }}>{pct}%</td>
                         <td><span className="score-pill">{e.paymentStatus || 'not_required'}</span></td>
                         <td>{fmtTime(e.timeSec)}</td>
