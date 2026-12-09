@@ -1,7 +1,18 @@
 import { pgTable, serial, text, integer, bigint, boolean, jsonb, timestamp } from 'drizzle-orm/pg-core'
 
+export const quizEvents = pgTable('quiz_events', {
+  id: serial().primaryKey(),
+  name: text().notNull(),
+  status: text().notNull().default('draft'),
+  isActive: boolean('is_active').notNull().default(false),
+  settings: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
 export const participants = pgTable('participants', {
   id: serial().primaryKey(),
+  eventId: integer('event_id').notNull().references(() => quizEvents.id),
   name: text().notNull(),
   email: text().notNull(),
   year: text().notNull(),
@@ -41,6 +52,7 @@ export const eventSettings = pgTable('event_settings', {
 
 export const quizQuestions = pgTable('quiz_questions', {
   id: serial().primaryKey(),
+  eventId: integer('event_id').notNull().references(() => quizEvents.id),
   category: text().notNull().default('General Veterinary Science'),
   question: text().notNull(),
   options: jsonb().$type<string[]>().notNull(),
