@@ -132,6 +132,16 @@ export default function AdminManager() {
     </section>
     <button style={button} disabled={busy} onClick={saveSettings}>{busy ? 'Saving…' : 'Save event settings'}</button>
     <section style={section}>
+      <h3 style={{ color: '#b7f34a', marginTop: 0 }}>Gemini question generator</h3>
+      <p style={{ color: '#87939e', fontSize: 12, lineHeight: 1.5 }}>Generate original veterinary MCQs for the active competition. Gemini saves them as drafts only. Review the question, all four options, correct answer and explanation before publishing.</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 12 }}>
+        <label style={label}>Subject / topic{input(aiSubject, setAiSubject)}</label>
+        <label style={label}>Difficulty<select style={field} value={aiDifficulty} onChange={e => setAiDifficulty(e.target.value)}><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+        <label style={label}>Number of questions<select style={field} value={aiCount} onChange={e => setAiCount(Number(e.target.value))}>{[5, 10, 15, 20].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+      </div>
+      <button style={button} disabled={busy || !aiSubject.trim()} onClick={generateQuestions}>{busy ? 'Please wait…' : 'Generate draft questions with Gemini'}</button>
+    </section>
+    <section style={section}>
       <h3 style={{ color: '#b7f34a', marginTop: 0 }}>Question bank <span style={{ color: '#87939e', fontSize: 13 }}>({questions.length})</span></h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 12 }}>
         <label style={label}>Subject / category{input(draft.category, v => setDraft(d => ({ ...d, category: v })))}</label>
