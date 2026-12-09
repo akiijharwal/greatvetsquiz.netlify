@@ -428,7 +428,7 @@ export default function QuizApp() {
   const [formError, setFormError] = useState('')
 
   // Participant info saved at start
-  const [participant, setParticipant] = useState<{ name: string; email: string; year: string; lc: string } | null>(null)
+  const [participant, setParticipant] = useState<{ name: string; email: string; year: string; lc: string; paymentReference: string } | null>(null)
   const participantRef = useRef<typeof participant>(null)
 
   // Quiz state — also kept in refs for timer callbacks
@@ -845,7 +845,7 @@ export default function QuizApp() {
               <button className="btn btn-primary btn-full" onClick={registerAndStart}>Register &amp; Start Quiz →</button>
             </div>
             <div className="entry-rules">
-              <div className="rule-pill"><span>30</span> Questions, 1 at a time</div>
+              <div className="rule-pill"><span>{quizQuestionSet.length}</span> Questions, 1 at a time</div>
               <div className="rule-pill"><span>{fmtTime(eventConfig.totalTimeSeconds || TOTAL_TIME)}</span> Total time limit</div>
               <div className="rule-pill"><span>{eventConfig.questionTimeSeconds || Q_TIME}s</span> Per question timer</div>
               <div className="rule-pill"><span>+1</span> per correct answer</div>
@@ -917,9 +917,9 @@ export default function QuizApp() {
         <div id="leaderboard-screen" className="screen active">
           <div style={{ maxWidth: 760, margin: '0 auto', padding: '32px 20px 70px' }}>
             <div className="lb-header">
-              <div style={{ fontSize: '0.67rem', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--green)', marginBottom: 8 }}>GreatVets × IVSA Jaipur</div>
+              <div style={{ fontSize: '0.67rem', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--green)', marginBottom: 8 }}>GreatVets{eventConfig.partnerEnabled ? ` × ${eventConfig.partnerName}` : ''}</div>
               <h2>Quiz <em>Leaderboard</em></h2>
-              <p style={{ color: 'var(--muted)', fontSize: '0.85rem', marginTop: 6 }}>{entries.length} participant{entries.length !== 1 ? 's' : ''} · Veterinary Science Challenge</p>
+              <p style={{ color: 'var(--muted)', fontSize: '0.85rem', marginTop: 6 }}>{entries.length} participant{entries.length !== 1 ? 's' : ''} · {eventConfig.eventName || eventConfig.title}</p>
             </div>
             <div className="lb-podium">{renderPodium()}</div>
             {!entries.length ? (
