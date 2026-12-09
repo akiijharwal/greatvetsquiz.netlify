@@ -83,7 +83,8 @@ export const Route = createFileRoute('/api/generate-questions')({
           'For clinical or pharmacology topics, ensure species, route, units and context are unambiguous. Do not invent references or citations.',
           'Set correctOption to the zero-based index (0 to 3) of the correct option. Do not mark any question as published.',
           'Return only the structured JSON requested.',
-        ].join('\n')
+        ].join('
+')
 
         const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
           method: 'POST',
@@ -104,6 +105,8 @@ export const Route = createFileRoute('/api/generate-questions')({
               : 'Gemini could not generate questions right now. Please try again.'
           return Response.json({ error: message }, { status: response.status === 429 ? 429 : 502 })
         }
+        const finishReason = payload?.candidates?.[0]?.finishReason
+        if (finishReason && finishReason !== 'STOP') return Response.json({ error: 'Gemini did not finish the full question set (' + finishReason + '). No questions were saved; try a smaller batch.' }, { status: 502 })
         const text = extractText(payload)
         if (!text) return Response.json({ error: 'Gemini returned no question text. Please retry with a smaller batch.' }, { status: 502 })
         let parsed: any
