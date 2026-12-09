@@ -29,6 +29,9 @@ export default function AdminManager() {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [editingId, setEditingId] = useState<number | undefined>()
+  const [aiSubject, setAiSubject] = useState('General Veterinary Science')
+  const [aiDifficulty, setAiDifficulty] = useState('mixed')
+  const [aiCount, setAiCount] = useState(5)
   useEffect(() => {
     fetch('/api/event-settings').then(r => r.json()).then(v => setSettings({ ...defaults, ...v })).catch(() => setMessage('Could not load event settings.'))
     loadQuestions()
@@ -61,6 +64,15 @@ export default function AdminManager() {
       if (!r.ok) throw new Error(data.error || 'Could not save settings')
       setSettings({ ...defaults, ...data }); setMessage('Event settings saved.')
     } catch (e) { setMessage(e instanceof Error ? e.message : 'Save failed.') } finally { setBusy(false) }
+  }
+  async function generateQuestions() {
+    setBusy(true); setMessage('Generating questions with Gemini…')
+    try {
+      const r = await fetch('/api/generate-questions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject: aiSubject, difficulty: aiDifficulty, count: aiCount }) })
+      const data = await r.json()
+      if (!r.ok) throw new Error(data.error || 'Gemini generation failed')
+      await loadQuestions(); setMessage(data.message || 'Questions generated as drafts. Review them before publishing.')
+    } catch (e) { setMessage(e instanceof Error ? e.message : 'Gemini generation failed.') } finally { setBusy(false) }
   }
   function setOption(index: number, value: string) { setDraft(d => ({ ...d, options: d.options.map((v, i) => i === index ? value : v) })) }
   async function saveQuestion() {
