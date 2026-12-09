@@ -387,7 +387,7 @@ function fmtTime(s: number) {
 }
 
 function getRankBadge(pct: number) {
-  if (pct >= 90) return { label: 'Camelologist', cls: 'gold-b' }
+  if (pct >= 90) return { label: 'Veterinary Scholar', cls: 'gold-b' }
   if (pct >= 75) return { label: 'Clinician', cls: 'silver-b' }
   if (pct >= 60) return { label: 'Resident', cls: 'bronze-b' }
   if (pct >= 40) return { label: 'Intern', cls: 'green-b' }
@@ -477,11 +477,11 @@ export default function QuizApp() {
 
     const pct = Math.round((finalScore / 30) * 100)
     let rank: string, title: string, msg: string
-    if (pct >= 90) { rank = '🏆 CAMELOLOGIST'; title = 'Outstanding!'; msg = 'You have mastered camel science. IVSA Jaipur salutes you!' }
-    else if (pct >= 75) { rank = '🥇 CAMEL CLINICIAN'; title = 'Excellent Work!'; msg = "Strong performance. Review the missed questions and you're exam-ready." }
-    else if (pct >= 60) { rank = '🥈 CAMEL RESIDENT'; title = 'Good Effort!'; msg = 'Solid foundation. Focus on physiology and diseases to push higher.' }
-    else if (pct >= 40) { rank = '🥉 CAMEL INTERN'; title = 'Keep Going!'; msg = "You're building knowledge. Revisit the explanations carefully." }
-    else { rank = '🐪 CAMEL NOVICE'; title = 'Just Getting Started!'; msg = "Camels are complex — don't give up. Retake after revision!" }
+    if (pct >= 90) { rank = '🏆 VETERINARY SCHOLAR'; title = 'Outstanding!'; msg = 'Excellent command of veterinary science. GreatVets salutes you!' }
+    else if (pct >= 75) { rank = '🥇 CLINICAL ACHIEVER'; title = 'Excellent Work!'; msg = "Strong performance. Review the missed questions and you're exam-ready." }
+    else if (pct >= 60) { rank = '🥈 VET SCIENCE ACHIEVER'; title = 'Good Effort!'; msg = 'Solid foundation. Focus on physiology and diseases to push higher.' }
+    else if (pct >= 40) { rank = '🥉 VET SCIENCE LEARNER'; title = 'Keep Going!'; msg = "You're building knowledge. Revisit the explanations carefully." }
+    else { rank = '📚 VET SCIENCE BEGINNER'; title = 'Just Getting Started!'; msg = "Every strong clinician starts with the basics. Review and try again!" }
 
     const wrong = finalAnswers.filter((a, i) => a !== null && a !== -1 && a !== questions[i].ans).length
     setFinalTimeTaken(finalTime)
@@ -689,7 +689,7 @@ export default function QuizApp() {
     const blob = new Blob([csv], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
-    a.href = url; a.download = 'IVSA_Jaipur_Camelology_Quiz_Results.csv'; a.click()
+    a.href = url; a.download = 'GreatVets_Veterinary_Science_Quiz_Results.csv'; a.click()
     URL.revokeObjectURL(url)
   }
 
@@ -751,7 +751,7 @@ export default function QuizApp() {
         </div>
         <div className="brand-block">
           <div className="brand">Great<span>Vets</span> <span style={{ color: 'var(--muted)', fontWeight: 300 }}>×</span> <span style={{ color: '#fff' }}>IVSA Jaipur</span></div>
-          <div className="brand-sub">Camelology Quiz</div>
+          <div className="brand-sub">Veterinary Science Quiz</div>
         </div>
         <div className="header-right">
           {screen === 'quiz' && (
@@ -776,8 +776,8 @@ export default function QuizApp() {
                 <img className="entry-logo-img" src="https://i.imgur.com/1ABaJBZ.png" alt="IVSA Jaipur" />
               </div>
               <div className="entry-tag">GreatVets × IVSA Jaipur</div>
-              <h1>Camelology<br /><em>Deep Dive Quiz</em></h1>
-              <p>30 high-yield questions on camel science — anatomy, physiology, diseases, reproduction &amp; more.</p>
+              <h1>Veterinary Science<br /><em>Challenge</em></h1>
+              <p>30 high-yield questions across veterinary anatomy, physiology, pathology, medicine, surgery, reproduction &amp; One Health.</p>
             </div>
             <div className="entry-form">
               <h3>📋 Participant Registration</h3>
@@ -881,7 +881,7 @@ export default function QuizApp() {
             <div className="lb-header">
               <div style={{ fontSize: '0.67rem', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--green)', marginBottom: 8 }}>GreatVets × IVSA Jaipur</div>
               <h2>Quiz <em>Leaderboard</em></h2>
-              <p style={{ color: 'var(--muted)', fontSize: '0.85rem', marginTop: 6 }}>{entries.length} participant{entries.length !== 1 ? 's' : ''} · Camelology Deep Dive</p>
+              <p style={{ color: 'var(--muted)', fontSize: '0.85rem', marginTop: 6 }}>{entries.length} participant{entries.length !== 1 ? 's' : ''} · Veterinary Science Challenge</p>
             </div>
             <div className="lb-podium">{renderPodium()}</div>
             {!entries.length ? (
