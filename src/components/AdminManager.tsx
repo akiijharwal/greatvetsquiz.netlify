@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
 
 type Settings = {
   title: string; subtitle: string; description: string; eventName: string; eventDate: string
@@ -14,7 +15,7 @@ const defaults: Settings = {
   upiId: '', upiQrUrl: '', paymentInstructions: '', totalTimeSeconds: 1350, questionTimeSeconds: 45,
   questionCount: 30, marksPerQuestion: 1, negativeMarks: 0,
 }
-const field: React.CSSProperties = { width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #343b43', background: '#111820', color: '#f4f7f8', marginTop: 5 }
+const field: CSSProperties = { width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #343b43', background: '#111820', color: '#f4f7f8', marginTop: 5 }
 const label: React.CSSProperties = { display: 'block', color: '#aab4bd', fontSize: 12, fontWeight: 700, marginBottom: 12 }
 const section: React.CSSProperties = { background: '#111820', border: '1px solid #28333d', borderRadius: 14, padding: 18, margin: '18px 0' }
 const button: React.CSSProperties = { border: 0, borderRadius: 8, padding: '10px 15px', background: '#b7f34a', color: '#10150b', fontWeight: 800, cursor: 'pointer' }
