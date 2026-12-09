@@ -10,6 +10,9 @@ export const participants = pgTable('participants', {
   timeSec: integer('time_sec').notNull(),
   rank: text().notNull().default(''),
   ts: bigint('ts', { mode: 'number' }).notNull(),
+  paymentReference: text('payment_reference').notNull().default(''),
+  paymentStatus: text('payment_status').notNull().default('not_required'),
+  registrationFee: integer('registration_fee').notNull().default(0),
 })
 
 export const eventSettings = pgTable('event_settings', {
