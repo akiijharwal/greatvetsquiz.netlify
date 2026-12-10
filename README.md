@@ -39,7 +39,7 @@ After adding or changing environment variables, trigger a new deploy.
 
 ## Important launch limitations
 
-The answer key now lives in a server-only module, and the result endpoint calculates the score on the server from the submitted answer array. However, the attempt timer and attempt lifecycle are still client-controlled, and participants are not yet verified by email/OTP. A determined user could submit multiple attempts or manipulate the reported completion time. For a high-stakes, prize-bearing event, add server-managed attempt sessions, one-attempt enforcement and verified participant identity before launch.
+The answer key now lives in a server-only module, and the result endpoint calculates the score on the server from the submitted answer array. The endpoint also blocks a second submitted attempt using the same email address. However, email ownership is not verified, and the attempt timer/start lifecycle is still client-controlled, so participants can use another email or manipulate reported completion time. For a high-stakes prize-bearing event, add verified identity and server-managed attempt sessions/timing.
 
 The admin authentication changes are being prepared on the `launch-hardening` branch. They are not live until reviewed, merged and deployed.
 
