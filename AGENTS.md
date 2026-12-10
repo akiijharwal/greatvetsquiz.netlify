@@ -70,4 +70,5 @@ participants (
 - Public leaderboard responses must not include participant email addresses.
 - Participant edit/delete endpoints must require a valid admin session.
 - The question answer key is in `server/answer-key.ts`; do not import it into client components.
-- The result endpoint computes score on the server from submitted answer indices. Attempt start/end time and duplicate-attempt prevention are still client-controlled/not enforced; do not represent attempt integrity as complete.
+- The result endpoint computes score on the server from submitted answer indices and blocks a second submission using the same email address.
+- Email ownership is not verified, and attempt start/end time remains client-reported; do not represent identity or timing integrity as complete.
