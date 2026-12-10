@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { createAdminSessionCookie, clearAdminSessionCookie } from '../../../server/admin-auth.js'
+import { createAdminSessionCookie, clearAdminSessionCookie } from '../../../../server/admin-auth.js'
 
 export const Route = createFileRoute('/api/admin/login')({
   server: {
