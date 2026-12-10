@@ -66,4 +66,7 @@ participants (
 - `participant` info stored in both React state and a ref (`participantRef`) — the ref is needed inside the async `doSubmit` callback where state would be stale
 - Per-question timer uses a local `remaining` variable inside `setInterval` rather than reading React state, avoiding stale-closure bugs
 - The quiz has no AI/LLM calls — "credits" concern is purely Netlify function invocations (~2 per user = ~200 total for 100 users, well within free tier)
-- Admin password is hardcoded client-side (`ivsajaipur2024`) — acceptable for a short-lived event quiz
+- Admin authentication uses `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` environment variables; signed sessions are stored in an HttpOnly cookie. Never put admin credentials in client code.
+- Public leaderboard responses must not include participant email addresses.
+- Participant edit/delete endpoints must require a valid admin session.
+- The question answer key and scoring are still client-side in the current UI; do not represent scores as tamper-proof until scoring is moved server-side.
