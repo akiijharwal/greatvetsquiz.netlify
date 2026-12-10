@@ -12,8 +12,6 @@ const questions = [
       "Omasum",
       "Duodenum"
     ],
-    "ans": 1,
-    "exp": "The rumen is the major fermentation chamber. Its anaerobic microbiota digest structural carbohydrates and produce volatile fatty acids, which are major energy sources for the host."
   },
   {
     "cat": "Physiology",
@@ -24,8 +22,6 @@ const questions = [
       "Oxytocin",
       "Progesterone"
     ],
-    "ans": 2,
-    "exp": "Oxytocin released from the posterior pituitary contracts myoepithelial cells around mammary alveoli and ducts, causing milk ejection. Prolactin primarily supports milk synthesis."
   },
   {
     "cat": "Biochemistry",
@@ -36,8 +32,6 @@ const questions = [
       "Pyruvate kinase",
       "Lactate dehydrogenase"
     ],
-    "ans": 1,
-    "exp": "Phosphofructokinase-1 converts fructose-6-phosphate to fructose-1,6-bisphosphate. It is a major regulatory and rate-limiting enzyme of glycolysis."
   },
   {
     "cat": "Nutrition",
@@ -48,8 +42,6 @@ const questions = [
       "Rickets",
       "Goitre"
     ],
-    "ans": 0,
-    "exp": "Vitamin A is essential for retinal photopigment function and epithelial integrity. Impaired dark adaptation (night blindness) can be an early sign."
   },
   {
     "cat": "Genetics",
@@ -60,8 +52,6 @@ const questions = [
       "Incomplete dominance",
       "Sex-linked inheritance"
     ],
-    "ans": 1,
-    "exp": "Quantitative traits such as milk yield, growth rate and many fertility traits are generally polygenic and are also influenced by environment."
   },
   {
     "cat": "Animal Breeding",
@@ -72,8 +62,6 @@ const questions = [
       "Dominance variance only",
       "Total genetic variance including epistasis"
     ],
-    "ans": 1,
-    "exp": "Narrow-sense heritability (h²) is additive genetic variance divided by total phenotypic variance. It helps predict response to selection."
   },
   {
     "cat": "Pathology",
@@ -84,8 +72,6 @@ const questions = [
       "Liquefactive",
       "Fat"
     ],
-    "ans": 2,
-    "exp": "Ischaemic injury in the brain typically produces liquefactive necrosis because enzymatic digestion rapidly softens and liquefies the tissue."
   },
   {
     "cat": "Pathology",
@@ -96,8 +82,6 @@ const questions = [
       "Mature adipocytes",
       "Erythrocytes and platelets"
     ],
-    "ans": 1,
-    "exp": "Granulomatous inflammation is a chronic inflammatory pattern dominated by activated (epithelioid) macrophages, often accompanied by multinucleated giant cells and lymphocytes."
   },
   {
     "cat": "Microbiology",
@@ -108,8 +92,6 @@ const questions = [
       "DNA gyrase",
       "Folate reductase"
     ],
-    "ans": 1,
-    "exp": "Beta-lactams bind penicillin-binding proteins and inhibit peptidoglycan cross-linking, weakening the bacterial cell wall."
   },
   {
     "cat": "Microbiology",
@@ -120,8 +102,6 @@ const questions = [
       "Membrane filtration",
       "UV exposure"
     ],
-    "ans": 1,
-    "exp": "Autoclaving uses saturated steam under pressure. A commonly used cycle is 121°C at approximately 15 psi for a validated holding time."
   },
   {
     "cat": "Parasitology",
@@ -132,8 +112,6 @@ const questions = [
       "L3 larva",
       "Adult worm"
     ],
-    "ans": 2,
-    "exp": "For many trichostrongyle nematodes, the ensheathed third-stage larva (L3) is the infective stage and is ingested from contaminated pasture."
   },
   {
     "cat": "Parasitology",
@@ -144,8 +122,6 @@ const questions = [
       "Mosquito",
       "Tick"
     ],
-    "ans": 0,
-    "exp": "Fasciola species require freshwater lymnaeid snails as intermediate hosts. Metacercariae on aquatic vegetation are ingested by the definitive host."
   },
   {
     "cat": "Pharmacology",
@@ -156,8 +132,6 @@ const questions = [
       "Intragastric",
       "Enteral feeding tube"
     ],
-    "ans": 1,
-    "exp": "Sublingual absorption enters systemic venous circulation and largely bypasses initial portal delivery to the liver. Not every drug is suitable for this route."
   },
   {
     "cat": "Pharmacology",
@@ -168,8 +142,6 @@ const questions = [
       "LD50/ED50 minus one",
       "Clearance/volume of distribution"
     ],
-    "ans": 1,
-    "exp": "The therapeutic index is conventionally TD50 divided by ED50. A larger value generally indicates a wider separation between toxic and effective doses."
   },
   {
     "cat": "Veterinary Medicine",
@@ -180,8 +152,6 @@ const questions = [
       "Traumatic reticuloperitonitis only",
       "Milk fever"
     ],
-    "ans": 0,
-    "exp": "A left-sided ping in the typical paralumbar region with compatible history is strongly suggestive of left displaced abomasum. Confirm with a complete clinical examination."
   },
   {
     "cat": "Veterinary Medicine",
@@ -192,8 +162,6 @@ const questions = [
       "Hypercalcaemia",
       "Eosinophilia"
     ],
-    "ans": 0,
-    "exp": "Canine parvovirus damages intestinal crypt cells and lymphoid tissue; leukopenia, particularly neutropenia/lymphopenia, is a common supportive finding."
   },
   {
     "cat": "Veterinary Medicine",
@@ -204,8 +172,6 @@ const questions = [
       "Simple indigestion from low fibre only",
       "Johne's disease"
     ],
-    "ans": 0,
-    "exp": "Soluble proteins and other plant factors in lush legumes can stabilise foam, trapping fermentation gas and producing frothy bloat."
   },
   {
     "cat": "Veterinary Surgery",
@@ -216,8 +182,6 @@ const questions = [
       "Accelerate anaesthetic induction",
       "Reduce tissue oxygen demand"
     ],
-    "ans": 1,
-    "exp": "Aseptic technique aims to prevent introduction of microorganisms into the surgical wound through preparation, sterilisation, draping and disciplined handling."
   },
   {
     "cat": "Veterinary Surgery",
@@ -228,8 +192,6 @@ const questions = [
       "Ford interlocking in every case",
       "Lembert"
     ],
-    "ans": 0,
-    "exp": "A simple continuous pattern is commonly used for skin or subcutaneous closure when appropriate. Pattern choice depends on tissue, tension, location and surgeon preference."
   },
   {
     "cat": "Reproduction",
@@ -240,8 +202,6 @@ const questions = [
       "Ampullary-isthmic junction of the oviduct",
       "Ovarian bursa"
     ],
-    "ans": 2,
-    "exp": "Fertilisation normally occurs near the ampullary-isthmic junction of the oviduct. The early embryo then travels towards the uterus."
   },
   {
     "cat": "Reproduction",
@@ -252,8 +212,6 @@ const questions = [
       "FSH",
       "Oxytocin"
     ],
-    "ans": 1,
-    "exp": "The corpus luteum secretes progesterone, which prepares and maintains the uterine environment and suppresses oestrous behaviour and ovulation."
   },
   {
     "cat": "Preventive Medicine",
@@ -264,8 +222,6 @@ const questions = [
       "Replace innate immunity",
       "Neutralise all maternal antibodies immediately"
     ],
-    "ans": 1,
-    "exp": "A booster re-stimulates antigen-specific memory cells, generally increasing the magnitude and/or duration of protective immunity."
   },
   {
     "cat": "Epidemiology",
@@ -276,8 +232,6 @@ const questions = [
       "Deaths among diagnosed cases only",
       "The proportion of animals vaccinated"
     ],
-    "ans": 1,
-    "exp": "Incidence proportion (risk) is the number of new cases during a defined period divided by the population at risk at the start of that period."
   },
   {
     "cat": "Public Health",
@@ -288,8 +242,6 @@ const questions = [
       "Storing milk at room temperature",
       "Boiling only after prolonged storage"
     ],
-    "ans": 1,
-    "exp": "Validated pasteurisation combined with hygienic milking, storage and transport substantially reduces exposure to milk-borne pathogens."
   },
   {
     "cat": "One Health",
@@ -300,8 +252,6 @@ const questions = [
       "Wildlife conservation alone",
       "Food production only"
     ],
-    "ans": 0,
-    "exp": "One Health is an integrated approach recognising the interdependence of human, animal and ecosystem health, supporting coordinated surveillance and prevention."
   },
   {
     "cat": "Clinical Pathology",
@@ -312,8 +262,6 @@ const questions = [
       "Basophil",
       "Monocyte"
     ],
-    "ans": 1,
-    "exp": "Neutrophils are normally the predominant circulating leukocyte in dogs. Interpret the differential count with the absolute cell counts and clinical context."
   },
   {
     "cat": "Clinical Pathology",
@@ -324,8 +272,6 @@ const questions = [
       "Iron deficiency anaemia",
       "Overhydration"
     ],
-    "ans": 0,
-    "exp": "Reduced plasma volume can increase both PCV and total protein concentration. Interpret alongside hydration status, clinical findings and repeat testing."
   },
   {
     "cat": "Imaging",
@@ -336,8 +282,6 @@ const questions = [
       "Soft-tissue/fluid opaque",
       "Radiolucent"
     ],
-    "ans": 3,
-    "exp": "Gas attenuates fewer X-rays than soft tissue, so it appears radiolucent (dark) on a conventional radiograph."
   },
   {
     "cat": "Anaesthesiology",
@@ -348,8 +292,6 @@ const questions = [
       "Avoid monitoring during surgery",
       "Guarantee absence of complications"
     ],
-    "ans": 1,
-    "exp": "Pre-anaesthetic assessment evaluates history, physical status, concurrent disease and procedure-related risks to guide stabilisation, drug selection and monitoring."
   },
   {
     "cat": "Clinical Reasoning",
@@ -360,8 +302,6 @@ const questions = [
       "Measure disease severity",
       "Replace clinical examination"
     ],
-    "ans": 0,
-    "exp": "A highly sensitive test has few false negatives. A negative result can help rule out disease when pre-test probability and test characteristics are considered (SnNout principle)."
   }
 ]
 
@@ -420,6 +360,9 @@ export default function QuizApp() {
   const [qTimeLeft, setQTimeLeft] = useState(Q_TIME)
   const startTimeRef = useRef(0)
   const [finalTimeTaken, setFinalTimeTaken] = useState(0)
+  const [reviewResults, setReviewResults] = useState<{ correctOption: number; explanation: string }[]>([])
+  const [submissionError, setSubmissionError] = useState('')
+  const submittingRef = useRef(false)
 
   // Result
   const [resultRank, setResultRank] = useState('')
@@ -475,48 +418,56 @@ export default function QuizApp() {
     setEntries(await res.json())
   }, [])
 
-  // ── Submit quiz (save to DB) ──────────────────────────────────────────────
-  const doSubmit = useCallback(async (finalScore: number, finalTime: number, finalAnswers: (number | null)[]) => {
+  // ── Submit quiz: the server calculates the score from submitted answers ──
+  const doSubmit = useCallback(async (finalTime: number, finalAnswers: (number | null)[]) => {
+    if (submittingRef.current) return
+    submittingRef.current = true
     if (mainTimerRef.current) clearInterval(mainTimerRef.current)
     if (qTimerRef.current) clearInterval(qTimerRef.current)
 
-    const pct = Math.round((finalScore / 30) * 100)
-    let rank: string, title: string, msg: string
-    if (pct >= 90) { rank = '🏆 VETERINARY SCHOLAR'; title = 'Outstanding!'; msg = 'Excellent command of veterinary science. GreatVets salutes you!' }
-    else if (pct >= 75) { rank = '🥇 CLINICAL ACHIEVER'; title = 'Excellent Work!'; msg = "Strong performance. Review the missed questions and you're exam-ready." }
-    else if (pct >= 60) { rank = '🥈 VET SCIENCE ACHIEVER'; title = 'Good Effort!'; msg = 'Solid foundation. Focus on physiology and diseases to push higher.' }
-    else if (pct >= 40) { rank = '🥉 VET SCIENCE LEARNER'; title = 'Keep Going!'; msg = "You're building knowledge. Revisit the explanations carefully." }
-    else { rank = '📚 VET SCIENCE BEGINNER'; title = 'Just Getting Started!'; msg = "Every strong clinician starts with the basics. Review and try again!" }
-
-    const wrong = finalAnswers.filter((a, i) => a !== null && a !== -1 && a !== questions[i].ans).length
-    setFinalTimeTaken(finalTime)
-    finalScoreRef.current = finalScore
-    finalTimeRef.current = finalTime
-    setResultRank(rank)
-    setResultTitle(title)
-    setResultMsg(msg)
-
     const p = participantRef.current
-    if (p) {
-      try {
-        await fetch('/api/participants', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: p.name, email: p.email, year: p.year, lc: p.lc,
-            score: finalScore, timeSec: finalTime, rank, ts: Date.now(),
-          }),
-        })
-      } catch (e) {
-        console.error('Failed to save result:', e)
-      }
+    if (!p) {
+      submittingRef.current = false
+      setSubmissionError('Participant details are missing. Please register again.')
+      setScreen('result')
+      return
     }
 
-    setScore(finalScore)
-    setAnswers(finalAnswers)
-    setScreen('result')
-    // unused: wrong kept for result breakdown
-    void wrong
+    try {
+      const response = await fetch('/api/participants', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: p.name, email: p.email, year: p.year, lc: p.lc, answers: finalAnswers, timeSec: finalTime }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || 'Could not save your result.')
+
+      const finalScore = data.score as number
+      const pct = Math.round((finalScore / 30) * 100)
+      let title: string, msg: string
+      if (pct >= 90) { title = 'Outstanding!'; msg = 'Excellent command of veterinary science. GreatVets salutes you!' }
+      else if (pct >= 75) { title = 'Excellent Work!'; msg = "Strong performance. Review the missed questions and you're exam-ready." }
+      else if (pct >= 60) { title = 'Good Effort!'; msg = 'Solid foundation. Focus on physiology and diseases to push higher.' }
+      else if (pct >= 40) { title = 'Keep Going!'; msg = "You're building knowledge. Revisit the explanations carefully." }
+      else { title = 'Just Getting Started!'; msg = "Every strong clinician starts with the basics. Review and try again!" }
+
+      setFinalTimeTaken(finalTime)
+      finalScoreRef.current = finalScore
+      finalTimeRef.current = finalTime
+      scoreRef.current = finalScore
+      setScore(finalScore)
+      setResultRank(data.rank)
+      setResultTitle(title)
+      setResultMsg(msg)
+      setReviewResults(data.review)
+      setAnswers(finalAnswers)
+      setSubmissionError('')
+      setScreen('result')
+    } catch (error) {
+      submittingRef.current = false
+      setSubmissionError(error instanceof Error ? error.message : 'Could not save your result. Please try again.')
+      setScreen('result')
+    }
   }, [])
 
   // ── Start main timer ──────────────────────────────────────────────────────
@@ -531,7 +482,7 @@ export default function QuizApp() {
         clearInterval(mainTimerRef.current!)
         if (qTimerRef.current) clearInterval(qTimerRef.current)
         const snap = [...answersRef.current]
-        doSubmit(scoreRef.current, Math.round((Date.now() - startTimeRef.current) / 1000), snap)
+        doSubmit(Math.round((Date.now() - startTimeRef.current) / 1000), snap)
       }
     }, 1000)
   }, [doSubmit])
@@ -558,7 +509,7 @@ export default function QuizApp() {
             setCurrent(next)
             startQTimer(next)
           } else {
-            doSubmit(scoreRef.current, Math.round((Date.now() - startTimeRef.current) / 1000), [...answersRef.current])
+            doSubmit(Math.round((Date.now() - startTimeRef.current) / 1000), [...answersRef.current])
           }
         }, 1400)
       }
@@ -606,10 +557,6 @@ export default function QuizApp() {
     answersRef.current = snap
     setAnswers([...snap])
 
-    if (optIdx === questions[idx].ans) {
-      scoreRef.current++
-      setScore(scoreRef.current)
-    }
   }
 
   // ── Navigate to next question ─────────────────────────────────────────────
@@ -620,7 +567,7 @@ export default function QuizApp() {
       setCurrent(next)
       if (answersRef.current[next] === null) startQTimer(next)
     } else {
-      doSubmit(scoreRef.current, Math.round((Date.now() - startTimeRef.current) / 1000), [...answersRef.current])
+      doSubmit(Math.round((Date.now() - startTimeRef.current) / 1000), [...answersRef.current])
     }
   }
 
@@ -721,7 +668,7 @@ export default function QuizApp() {
 
   // ── Result computations ───────────────────────────────────────────────────
   const finalScore = score
-  const wrong = answers.filter((a, i) => a !== null && a !== -1 && a !== questions[i].ans).length
+  const wrong = reviewResults.filter((r, i) => answers[i] !== null && answers[i] !== -1 && answers[i] !== r.correctOption).length
 
   // ── Leaderboard rendering ─────────────────────────────────────────────────
   const renderPodium = () => {
@@ -775,7 +722,7 @@ export default function QuizApp() {
           {screen === 'quiz' && (
             <>
               <div id="timer" style={{ display: 'block', color: timeLeft <= 120 ? '#FF4D4D' : 'var(--warn)' }}>⏱ {fmtTime(timeLeft)}</div>
-              <div id="score-display" style={{ display: 'block' }}>Score: <span>{score}</span>/30</div>
+              <div id="score-display" style={{ display: 'block' }}>Answered: <span>{answers.filter(a => a !== null).length}</span>/30</div>
             </>
           )}
           <button className="btn-admin-header" onClick={() => { setAdminPw(''); setAdminLoginError(''); setScreen('admin-login') }}>🔐 Admin</button>
@@ -863,6 +810,7 @@ export default function QuizApp() {
               answered={answers[current]}
               onSelect={selectAnswer}
               onNext={goNext}
+              review={reviewResults[current]}
             />
           </main>
         </div>
@@ -872,6 +820,7 @@ export default function QuizApp() {
       {screen === 'result' && (
         <div id="result-screen" className="screen active">
           <div style={{ maxWidth: 560, margin: '0 auto', padding: '44px 20px', textAlign: 'center' }}>
+            {submissionError ? <div className="result-error">{submissionError}<div><button className="btn btn-primary" onClick={() => { submittingRef.current = false; doSubmit(finalTimeRef.current || Math.round((Date.now() - startTimeRef.current) / 1000), [...answersRef.current]) }}>Retry saving result</button></div></div> : <>
             <div className="result-circle">
               <div className="result-score">{finalScore}</div>
               <div className="result-total">out of 30</div>
@@ -888,6 +837,7 @@ export default function QuizApp() {
               <button className="btn btn-primary" onClick={goLeaderboard}>View Leaderboard 🏆</button>
               <button className="btn btn-ghost" onClick={() => setScreen('quiz')}>Review Answers</button>
             </div>
+            </>}
           </div>
         </div>
       )}
@@ -1056,12 +1006,14 @@ function QuestionCard({
   answered,
   onSelect,
   onNext,
+  review,
 }: {
   q: (typeof questions)[0]
   idx: number
   answered: number | null
   onSelect: (i: number) => void
   onNext: () => void
+  review?: { correctOption: number; explanation: string }
 }) {
   const isAnswered = answered !== null
   const autoSkip = answered === -1
@@ -1078,8 +1030,8 @@ function QuestionCard({
         {q.opts.map((opt, i) => {
           let cls = 'option'
           if (isAnswered) {
-            if (i === q.ans) cls += ' correct'
-            else if (i === answered) cls += ' wrong'
+            if (review && i === review.correctOption) cls += ' correct'
+            else if (review && i === answered) cls += ' wrong'
           }
           return (
             <button key={i} className={cls} disabled={isAnswered} onClick={() => onSelect(i)}>
@@ -1091,9 +1043,9 @@ function QuestionCard({
       </div>
       {isAnswered && (
         <div className="explanation show">
-          {autoSkip
-            ? <><strong>⏰ Time up!</strong> Correct answer: {OPT_KEYS[q.ans]}. {q.exp}</>
-            : <><strong>💡 Explanation:</strong> {q.exp}</>}
+          {review
+            ? <>{autoSkip && <strong>⏰ Time up! </strong>}{answered === review.correctOption ? <strong>✓ Correct. </strong> : <>Correct answer: {OPT_KEYS[review.correctOption]}. </>}<strong>Explanation: </strong>{review.explanation}</>
+            : <><strong>✓ Answer recorded.</strong> Correct answers and explanations will be revealed after submission.</>}
         </div>
       )}
       {isAnswered && idx < 29 && (
