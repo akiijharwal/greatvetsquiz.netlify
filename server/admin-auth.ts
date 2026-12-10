@@ -13,11 +13,13 @@ export function createAdminSessionCookie() {
   const expires = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS
   const payload = String(expires)
   const token = `${payload}.${signature(payload, secret)}`
-  return `${COOKIE_NAME}=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_SECONDS}`
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+  return `${COOKIE_NAME}=${token}; HttpOnly${secure}; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_SECONDS}`
 }
 
 export function clearAdminSessionCookie() {
-  return `${COOKIE_NAME}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+  return `${COOKIE_NAME}=; HttpOnly${secure}; SameSite=Strict; Path=/; Max-Age=0`
 }
 
 export function isAdminRequest(request: Request) {
