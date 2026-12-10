@@ -658,14 +658,6 @@ export default function QuizApp() {
     URL.revokeObjectURL(url)
   }
 
-  const retakeQuiz = () => {
-    setEntryName(participant?.name || '')
-    setEntryEmail(participant?.email || '')
-    setEntryYear(participant?.year || '')
-    setEntryLc(participant?.lc || '')
-    setScreen('entry')
-  }
-
   // ── Result computations ───────────────────────────────────────────────────
   const finalScore = score
   const wrong = reviewResults.filter((r, i) => answers[i] !== null && answers[i] !== -1 && answers[i] !== r.correctOption).length
@@ -881,7 +873,6 @@ export default function QuizApp() {
               </div>
             )}
             <div className="lb-actions">
-              <button className="btn btn-primary" onClick={retakeQuiz}>Retake Quiz</button>
               <button className="btn btn-ghost" onClick={() => setScreen('entry')}>New Participant</button>
             </div>
           </div>
