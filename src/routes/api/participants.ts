@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { db } from '../../../db/index.js'
 import { participants } from '../../../db/schema.js'
-import { desc, asc } from 'drizzle-orm'
+import { desc, asc, eq } from 'drizzle-orm'
 import { answerKey } from '../../../server/answer-key.js'
 
 export const Route = createFileRoute('/api/participants')({
@@ -42,6 +42,13 @@ export const Route = createFileRoute('/api/participants')({
             return Response.json({ error: 'Invalid participant submission' }, { status: 400 })
           }
 
+          const normalizedEmail = email.trim().toLowerCase()
+          const previousAttempt = await db.select({ id: participants.id }).from(participants)
+            .where(eq(participants.email, normalizedEmail)).limit(1)
+          if (previousAttempt.length) {
+            return Response.json({ error: 'An attempt has already been submitted for this email address.' }, { status: 409 })
+          }
+
           // Score is calculated only on the server from the server-only answer key.
           const score = answers.reduce((total: number, selected: number | null, index: number) =>
             total + (selected === answerKey[index].correctOption ? 1 : 0), 0)
@@ -53,7 +60,7 @@ export const Route = createFileRoute('/api/participants')({
             : '📚 VET SCIENCE BEGINNER'
 
           const [inserted] = await db.insert(participants).values({
-            name: name.trim(), email: email.trim().toLowerCase(), year: year.trim(),
+            name: name.trim(), email: normalizedEmail, year: year.trim(),
             lc: lc.trim(), score, timeSec, rank, ts: Date.now(),
           }).returning()
 
