@@ -539,6 +539,9 @@ export default function QuizApp() {
     setAnswers(freshAnswers)
     setScore(0)
     setCurrent(0)
+    submittingRef.current = false
+    setSubmissionError('')
+    setReviewResults([])
     startTimeRef.current = Date.now()
 
     setScreen('quiz')
