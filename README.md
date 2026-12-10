@@ -39,7 +39,7 @@ After adding or changing environment variables, trigger a new deploy.
 
 ## Important launch limitations
 
-The current quiz UI still contains the answer key in client-delivered code and the result submission endpoint still accepts a client-supplied score. This means scores are not tamper-proof yet. Do not use this build for a high-stakes or prize-bearing competition until the question/answer flow and scoring are moved fully server-side and tested.
+The answer key now lives in a server-only module, and the result endpoint calculates the score on the server from the submitted answer array. However, the attempt timer and attempt lifecycle are still client-controlled, and participants are not yet verified by email/OTP. A determined user could submit multiple attempts or manipulate the reported completion time. For a high-stakes, prize-bearing event, add server-managed attempt sessions, one-attempt enforcement and verified participant identity before launch.
 
 The admin authentication changes are being prepared on the `launch-hardening` branch. They are not live until reviewed, merged and deployed.
 
