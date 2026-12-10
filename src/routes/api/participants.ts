@@ -32,7 +32,7 @@ export const Route = createFileRoute('/api/participants')({
           const body = await request.json()
           const { name, email, year, lc, score, timeSec, rank, ts } = body ?? {}
           if (typeof name !== 'string' || !name.trim() || name.length > 60 ||
-              typeof email !== 'string' || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254 ||
+              typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
               typeof year !== 'string' || !year.trim() || year.length > 40 ||
               typeof lc !== 'string' || !lc.trim() || lc.length > 80 ||
               !Number.isInteger(score) || score < 0 || score > 30 ||
