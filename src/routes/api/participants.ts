@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { db } from '../../../db/index.js'
 import { participants } from '../../../db/schema.js'
 import { desc, asc } from 'drizzle-orm'
+import { answerKey } from '../../../server/answer-key.js'
 
 export const Route = createFileRoute('/api/participants')({
   server: {
@@ -30,25 +31,44 @@ export const Route = createFileRoute('/api/participants')({
       POST: async ({ request }) => {
         try {
           const body = await request.json()
-          const { name, email, year, lc, score, timeSec, rank, ts } = body ?? {}
+          const { name, email, year, lc, answers, timeSec } = body ?? {}
           if (typeof name !== 'string' || !name.trim() || name.length > 60 ||
               typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
               typeof year !== 'string' || !year.trim() || year.length > 40 ||
               typeof lc !== 'string' || !lc.trim() || lc.length > 80 ||
-              !Number.isInteger(score) || score < 0 || score > 30 ||
-              !Number.isInteger(timeSec) || timeSec < 0 || timeSec > 1350 ||
-              !Number.isSafeInteger(ts) || ts < 0) {
-            return Response.json({ error: 'Invalid participant data' }, { status: 400 })
+              !Array.isArray(answers) || answers.length !== answerKey.length ||
+              !answers.every((answer: unknown) => answer === null || answer === -1 || (Number.isInteger(answer) && Number(answer) >= 0 && Number(answer) <= 3)) ||
+              !Number.isInteger(timeSec) || timeSec < 0 || timeSec > 1350) {
+            return Response.json({ error: 'Invalid participant submission' }, { status: 400 })
           }
-          // NOTE: score is still client supplied until the question engine is moved server-side.
+
+          // Score is calculated only on the server from the server-only answer key.
+          const score = answers.reduce((total: number, selected: number | null, index: number) =>
+            total + (selected === answerKey[index].correctOption ? 1 : 0), 0)
+          const pct = Math.round((score / answerKey.length) * 100)
+          const rank = pct >= 90 ? '🏆 VETERINARY SCHOLAR'
+            : pct >= 75 ? '🥇 CLINICAL ACHIEVER'
+            : pct >= 60 ? '🥈 VET SCIENCE ACHIEVER'
+            : pct >= 40 ? '🥉 VET SCIENCE LEARNER'
+            : '📚 VET SCIENCE BEGINNER'
+
           const [inserted] = await db.insert(participants).values({
             name: name.trim(), email: email.trim().toLowerCase(), year: year.trim(),
-            lc: lc.trim(), score, timeSec, rank: typeof rank === 'string' ? rank.slice(0, 80) : '', ts,
+            lc: lc.trim(), score, timeSec, rank, ts: Date.now(),
           }).returning()
-          return Response.json({ id: inserted.id }, { status: 201 })
+
+          return Response.json({
+            id: inserted.id,
+            score,
+            rank,
+            review: answerKey.map((item) => ({
+              correctOption: item.correctOption,
+              explanation: item.explanation,
+            })),
+          }, { status: 201, headers: { 'Cache-Control': 'no-store' } })
         } catch (error) {
           console.error(error)
-          return Response.json({ error: 'Failed to save participant' }, { status: 500 })
+          return Response.json({ error: 'Failed to save participant result' }, { status: 500 })
         }
       },
     },
