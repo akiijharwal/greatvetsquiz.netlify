@@ -1,31 +1,48 @@
-# Camelology Quiz — GreatVets × IVSA Jaipur
+# GreatVets × IVSA Jaipur — Veterinary Science Quiz
 
-An interactive 30-question multiple-choice quiz on camel science (anatomy, physiology, diseases, reproduction, nutrition, pharmacology) built for GreatVets and IVSA Jaipur. Supports 100+ concurrent participants, persists all results to a Netlify-managed Postgres database, and provides a live leaderboard and admin dashboard.
+A timed 30-question veterinary science quiz with participant registration, results, a public leaderboard and a private admin dashboard.
 
-## Key Technologies
+## Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | TanStack Start (React 19 + Vite 7) |
-| Routing | TanStack Router v1 |
-| Styling | Custom CSS (dark theme, no Tailwind) |
-| Database | Netlify Database (Postgres) via Drizzle ORM |
-| Deployment | Netlify (edge-deployed server functions) |
+- TanStack Start + React 19 + Vite 7
+- TanStack Router file-based routes
+- Netlify Database (Postgres) + Drizzle ORM
+- Custom CSS
+- Netlify deployment
 
-## Running Locally
+## Run locally
 
 ```bash
-npm install
+npm ci
 netlify dev
 ```
 
-The app starts on `http://localhost:8888` with full database emulation. The Netlify Database connection is configured automatically — no `.env` setup required.
+## Netlify environment variables
 
-## Features
+Configure these in **Netlify → Site configuration → Environment variables** before using the admin dashboard:
 
-- **Registration form** — name, email, year of study, IVSA LC (college)
-- **30 timed questions** — 22:30 total + 45s per question timer; auto-advance on timeout
-- **Instant feedback** — correct/wrong highlighting + detailed explanations after each answer
-- **Result screen** — score, rank badge, correct/incorrect breakdown, time taken
-- **Live leaderboard** — sorted by score then time; podium for top 3
-- **Admin dashboard** — password-protected (`ivsajaipur2024`), edit/delete entries, export CSV
+- `ADMIN_PASSWORD`: a new, strong admin password. Do not reuse the old password that was committed to the frontend.
+- `ADMIN_SESSION_SECRET`: a randomly generated secret of at least 32 bytes. Keep it private and do not commit it.
+
+After adding or changing environment variables, trigger a new deploy.
+
+## Current features
+
+- Participant registration (name, email, year, local committee/college)
+- 30 timed multiple-choice questions
+- Per-question feedback and explanations
+- Result screen and rank labels
+- Public leaderboard (does not return participant email addresses)
+- Admin login backed by an HttpOnly, signed, expiring session cookie
+- Admin participant list, edit/delete and CSV export
+- Postgres persistence
+
+## Important launch limitations
+
+The current quiz UI still contains the answer key in client-delivered code and the result submission endpoint still accepts a client-supplied score. This means scores are not tamper-proof yet. Do not use this build for a high-stakes or prize-bearing competition until the question/answer flow and scoring are moved fully server-side and tested.
+
+The admin authentication changes are being prepared on the `launch-hardening` branch. They are not live until reviewed, merged and deployed.
+
+## CI
+
+GitHub Actions runs `npm ci` and `npm run build` on pushes to `main` / `launch-hardening` and on pull requests targeting `main`.
