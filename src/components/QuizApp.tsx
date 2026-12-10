@@ -367,7 +367,6 @@ const questions = [
 
 const TOTAL_TIME = 22 * 60 + 30
 const Q_TIME = 45
-const ADMIN_PW = 'ivsajaipur2024'
 const OPT_KEYS = ['A', 'B', 'C', 'D']
 
 interface Entry {
@@ -463,11 +462,17 @@ export default function QuizApp() {
 
   const fetchEntries = useCallback(async () => {
     try {
-      const res = await fetch('/api/participants')
+      const res = await fetch('/api/participants', { cache: 'no-store' })
       if (res.ok) setEntries(await res.json())
     } catch (e) {
       console.error(e)
     }
+  }, [])
+
+  const fetchAdminEntries = useCallback(async () => {
+    const res = await fetch('/api/admin/participants', { cache: 'no-store' })
+    if (!res.ok) throw new Error('Admin session expired. Please sign in again.')
+    setEntries(await res.json())
   }, [])
 
   // ── Submit quiz (save to DB) ──────────────────────────────────────────────
@@ -626,12 +631,25 @@ export default function QuizApp() {
   }
 
   // ── Admin ─────────────────────────────────────────────────────────────────
-  const adminLogin = () => {
-    if (adminPw !== ADMIN_PW) { setAdminLoginError('Incorrect password. Try again.'); return }
+  const adminLogin = async () => {
     setAdminLoginError('')
-    setAdminPw('')
-    fetchEntries()
-    setScreen('admin')
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: adminPw }),
+      })
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        setAdminLoginError(data.error || 'Admin login failed.')
+        return
+      }
+      setAdminPw('')
+      await fetchAdminEntries()
+      setScreen('admin')
+    } catch (error) {
+      setAdminLoginError(error instanceof Error ? error.message : 'Unable to sign in.')
+    }
   }
 
   const deleteEntry = async (entry: Entry) => {
@@ -948,7 +966,7 @@ export default function QuizApp() {
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button className="btn btn-primary" onClick={exportCSV}>⬇ Export CSV</button>
                 <button className="btn btn-ghost" onClick={goLeaderboard}>🏆 Leaderboard</button>
-                <button className="btn btn-ghost" onClick={() => setScreen('entry')}>Logout</button>
+                <button className="btn btn-ghost" onClick={async () => { await fetch('/api/admin/login', { method: 'DELETE' }); setScreen('entry') }}>Logout</button>
               </div>
             </div>
             <div className="admin-stats">
