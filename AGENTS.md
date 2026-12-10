@@ -69,4 +69,5 @@ participants (
 - Admin authentication uses `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` environment variables; signed sessions are stored in an HttpOnly cookie. Never put admin credentials in client code.
 - Public leaderboard responses must not include participant email addresses.
 - Participant edit/delete endpoints must require a valid admin session.
-- The question answer key and scoring are still client-side in the current UI; do not represent scores as tamper-proof until scoring is moved server-side.
+- The question answer key is in `server/answer-key.ts`; do not import it into client components.
+- The result endpoint computes score on the server from submitted answer indices. Attempt start/end time and duplicate-attempt prevention are still client-controlled/not enforced; do not represent attempt integrity as complete.
