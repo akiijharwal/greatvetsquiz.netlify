@@ -2,11 +2,13 @@ import { createFileRoute } from '@tanstack/react-router'
 import { db } from '../../../db/index.js'
 import { participants } from '../../../db/schema.js'
 import { eq } from 'drizzle-orm'
+import { isAdminRequest } from '../../../server/admin-auth.js'
 
 export const Route = createFileRoute('/api/participants/$id')({
   server: {
     handlers: {
       PUT: async ({ request, params }) => {
+        if (!isAdminRequest(request)) return Response.json({ error: 'Unauthorized' }, { status: 401 })
         try {
           const id = parseInt(params.id)
           if (isNaN(id)) return Response.json({ error: 'Invalid id' }, { status: 400 })
@@ -28,7 +30,8 @@ export const Route = createFileRoute('/api/participants/$id')({
         }
       },
 
-      DELETE: async ({ params }) => {
+      DELETE: async ({ request, params }) => {
+        if (!isAdminRequest(request)) return Response.json({ error: 'Unauthorized' }, { status: 401 })
         try {
           const id = parseInt(params.id)
           if (isNaN(id)) return Response.json({ error: 'Invalid id' }, { status: 400 })
