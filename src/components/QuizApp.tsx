@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import AdminManager from './AdminManager.js'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -367,7 +368,6 @@ const questions = [
 
 const TOTAL_TIME = 22 * 60 + 30
 const Q_TIME = 45
-const ADMIN_PW = 'ivsajaipur2024'
 const OPT_KEYS = ['A', 'B', 'C', 'D']
 
 interface Entry {
@@ -380,6 +380,9 @@ interface Entry {
   timeSec: number
   rank: string
   ts: number
+  paymentReference?: string
+  paymentStatus?: string
+  registrationFee?: number
 }
 
 function fmtTime(s: number) {
@@ -399,15 +402,33 @@ type Screen = 'entry' | 'quiz' | 'result' | 'leaderboard' | 'admin-login' | 'adm
 export default function QuizApp() {
   const [screen, setScreen] = useState<Screen>('entry')
 
+  const [eventConfig, setEventConfig] = useState<any>({ title: 'GreatVets Quiz Championship', subtitle: 'Veterinary Science Challenge', description: '', greatvetsLogoUrl: 'https://i.imgur.com/wEhe1Be.png', partnerEnabled: false, partnerName: '', partnerLogoUrl: '', totalTimeSeconds: TOTAL_TIME, questionTimeSeconds: Q_TIME, questionCount: 30 })
+  const eventConfigRef = useRef(eventConfig)
+  const [quizQuestionSet, setQuizQuestionSet] = useState(questions)
+  const quizQuestionSetRef = useRef(questions)
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/event-settings').then(r => r.json()).catch(() => null),
+      fetch('/api/quiz-questions').then(r => r.json()).catch(() => []),
+    ]).then(([config, published]) => {
+      if (config) { setEventConfig((current: any) => ({ ...current, ...config })); eventConfigRef.current = { ...eventConfigRef.current, ...config } }
+      if (Array.isArray(published) && published.length) {
+        const selected = published.slice(0, Number(config?.questionCount || 30)).map((q: any) => ({ cat: q.category, q: q.question, opts: q.options, ans: q.correctOption, exp: q.explanation }))
+        if (selected.length) { setQuizQuestionSet(selected); quizQuestionSetRef.current = selected }
+      }
+    })
+  }, [])
+
   // Entry form
   const [entryName, setEntryName] = useState('')
   const [entryEmail, setEntryEmail] = useState('')
   const [entryYear, setEntryYear] = useState('')
   const [entryLc, setEntryLc] = useState('')
+  const [entryPaymentRef, setEntryPaymentRef] = useState('')
   const [formError, setFormError] = useState('')
 
   // Participant info saved at start
-  const [participant, setParticipant] = useState<{ name: string; email: string; year: string; lc: string } | null>(null)
+  const [participant, setParticipant] = useState<{ name: string; email: string; year: string; lc: string; paymentReference: string } | null>(null)
   const participantRef = useRef<typeof participant>(null)
 
   // Quiz state — also kept in refs for timer callbacks
@@ -447,6 +468,8 @@ export default function QuizApp() {
   const [editYear, setEditYear] = useState('')
   const [editLc, setEditLc] = useState('')
   const [editScore, setEditScore] = useState(0)
+  const [editPaymentReference, setEditPaymentReference] = useState('')
+  const [editPaymentStatus, setEditPaymentStatus] = useState('not_required')
   const [editError, setEditError] = useState('')
 
   // Sync refs with state
@@ -475,7 +498,9 @@ export default function QuizApp() {
     if (mainTimerRef.current) clearInterval(mainTimerRef.current)
     if (qTimerRef.current) clearInterval(qTimerRef.current)
 
-    const pct = Math.round((finalScore / 30) * 100)
+    const activeQuestions = quizQuestionSetRef.current
+    const maxScore = activeQuestions.length * Math.max(1, Number(eventConfigRef.current.marksPerQuestion || 1))
+    const pct = Math.max(0, Math.round((finalScore / Math.max(1, maxScore)) * 100))
     let rank: string, title: string, msg: string
     if (pct >= 90) { rank = '🏆 VETERINARY SCHOLAR'; title = 'Outstanding!'; msg = 'Excellent command of veterinary science. GreatVets salutes you!' }
     else if (pct >= 75) { rank = '🥇 CLINICAL ACHIEVER'; title = 'Excellent Work!'; msg = "Strong performance. Review the missed questions and you're exam-ready." }
@@ -483,7 +508,7 @@ export default function QuizApp() {
     else if (pct >= 40) { rank = '🥉 VET SCIENCE LEARNER'; title = 'Keep Going!'; msg = "You're building knowledge. Revisit the explanations carefully." }
     else { rank = '📚 VET SCIENCE BEGINNER'; title = 'Just Getting Started!'; msg = "Every strong clinician starts with the basics. Review and try again!" }
 
-    const wrong = finalAnswers.filter((a, i) => a !== null && a !== -1 && a !== questions[i].ans).length
+    const wrong = finalAnswers.filter((a, i) => a !== null && a !== -1 && a !== activeQuestions[i]?.ans).length
     setFinalTimeTaken(finalTime)
     finalScoreRef.current = finalScore
     finalTimeRef.current = finalTime
@@ -500,6 +525,9 @@ export default function QuizApp() {
           body: JSON.stringify({
             name: p.name, email: p.email, year: p.year, lc: p.lc,
             score: finalScore, timeSec: finalTime, rank, ts: Date.now(),
+            paymentReference: p.paymentReference || '',
+            paymentStatus: eventConfigRef.current.registrationMode === 'paid' ? 'pending' : 'not_required',
+            registrationFee: eventConfigRef.current.registrationMode === 'paid' ? Number(eventConfigRef.current.registrationFee || 0) : 0,
           }),
         })
       } catch (e) {
@@ -517,8 +545,8 @@ export default function QuizApp() {
   // ── Start main timer ──────────────────────────────────────────────────────
   const startMainTimer = useCallback(() => {
     if (mainTimerRef.current) clearInterval(mainTimerRef.current)
-    let remaining = TOTAL_TIME
-    setTimeLeft(TOTAL_TIME)
+    let remaining = eventConfigRef.current.totalTimeSeconds || TOTAL_TIME
+    setTimeLeft(remaining)
     mainTimerRef.current = setInterval(() => {
       remaining--
       setTimeLeft(remaining)
@@ -534,8 +562,8 @@ export default function QuizApp() {
   // ── Start per-question timer ──────────────────────────────────────────────
   const startQTimer = useCallback((qIndex: number) => {
     if (qTimerRef.current) clearInterval(qTimerRef.current)
-    let remaining = Q_TIME
-    setQTimeLeft(Q_TIME)
+    let remaining = eventConfigRef.current.questionTimeSeconds || Q_TIME
+    setQTimeLeft(remaining)
     qTimerRef.current = setInterval(() => {
       remaining--
       setQTimeLeft(remaining)
@@ -548,7 +576,7 @@ export default function QuizApp() {
         setAnswers([...snap])
         setTimeout(() => {
           const next = qIndex + 1
-          if (next < 30) {
+          if (next < quizQuestionSetRef.current.length) {
             currentRef.current = next
             setCurrent(next)
             startQTimer(next)
@@ -562,8 +590,8 @@ export default function QuizApp() {
 
   // ── Register and start quiz ───────────────────────────────────────────────
   const registerAndStart = () => {
-    if (!entryName || !entryEmail || !entryYear || !entryLc) {
-      setFormError('⚠ Please fill in all fields.')
+    if (!entryName || !entryEmail || !entryYear || !entryLc || (eventConfig.registrationMode === 'paid' && !entryPaymentRef.trim())) {
+      setFormError(eventConfig.registrationMode === 'paid' ? '⚠ Please complete all fields and enter your UPI transaction reference.' : '⚠ Please fill in all fields.')
       return
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entryEmail)) {
@@ -571,12 +599,12 @@ export default function QuizApp() {
       return
     }
     setFormError('')
-    const p = { name: entryName, email: entryEmail, year: entryYear, lc: entryLc }
+    const p = { name: entryName, email: entryEmail, year: entryYear, lc: entryLc, paymentReference: entryPaymentRef.trim() }
     setParticipant(p)
     participantRef.current = p
 
     // Reset quiz
-    const freshAnswers = new Array(30).fill(null)
+    const freshAnswers = new Array(quizQuestionSetRef.current.length).fill(null)
     answersRef.current = freshAnswers
     scoreRef.current = 0
     currentRef.current = 0
@@ -601,16 +629,18 @@ export default function QuizApp() {
     answersRef.current = snap
     setAnswers([...snap])
 
-    if (optIdx === questions[idx].ans) {
-      scoreRef.current++
-      setScore(scoreRef.current)
+    if (optIdx === quizQuestionSetRef.current[idx].ans) {
+      scoreRef.current += Number(eventConfigRef.current.marksPerQuestion || 1)
+    } else if (Number(eventConfigRef.current.negativeMarks || 0) > 0) {
+      scoreRef.current -= Number(eventConfigRef.current.negativeMarks)
     }
+    setScore(scoreRef.current)
   }
 
   // ── Navigate to next question ─────────────────────────────────────────────
   const goNext = () => {
     const next = currentRef.current + 1
-    if (next < 30) {
+    if (next < quizQuestionSetRef.current.length) {
       currentRef.current = next
       setCurrent(next)
       if (answersRef.current[next] === null) startQTimer(next)
@@ -626,12 +656,22 @@ export default function QuizApp() {
   }
 
   // ── Admin ─────────────────────────────────────────────────────────────────
-  const adminLogin = () => {
-    if (adminPw !== ADMIN_PW) { setAdminLoginError('Incorrect password. Try again.'); return }
+  const adminLogin = async () => {
     setAdminLoginError('')
-    setAdminPw('')
-    fetchEntries()
-    setScreen('admin')
+    try {
+      const response = await fetch('/api/admin/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: adminPw }),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Admin login failed.')
+      setAdminPw('')
+      await fetchEntries()
+      setScreen('admin')
+    } catch (error) {
+      setAdminLoginError(error instanceof Error ? error.message : 'Admin login failed.')
+    }
   }
 
   const deleteEntry = async (entry: Entry) => {
@@ -650,6 +690,8 @@ export default function QuizApp() {
     setEditYear(entry.year)
     setEditLc(entry.lc)
     setEditScore(entry.score)
+    setEditPaymentReference(entry.paymentReference || '')
+    setEditPaymentStatus(entry.paymentStatus || 'not_required')
     setEditError('')
     setEditOpen(true)
   }
@@ -664,7 +706,7 @@ export default function QuizApp() {
       await fetch(`/api/participants/${editEntry.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: editName, email: editEmail, year: editYear, lc: editLc, score: editScore }),
+        body: JSON.stringify({ name: editName, email: editEmail, year: editYear, lc: editLc, score: editScore, paymentReference: editPaymentReference, paymentStatus: editPaymentStatus }),
       })
       setEditOpen(false)
       await fetchEntries()
@@ -681,7 +723,7 @@ export default function QuizApp() {
       `"${(e.year || '').replace(/"/g, '""')}"`,
       `"${(e.lc || '').replace(/"/g, '""')}"`,
       e.score,
-      Math.round((e.score / 30) * 100) + '%',
+      Math.round((e.score / Math.max(1, Number(eventConfigRef.current.questionCount || 30) * Math.max(1, Number(eventConfigRef.current.marksPerQuestion || 1)))) * 100) + '%',
       fmtTime(e.timeSec),
       e.ts ? `"${new Date(e.ts).toLocaleString('en-IN')}"` : '',
     ])
@@ -703,7 +745,7 @@ export default function QuizApp() {
 
   // ── Result computations ───────────────────────────────────────────────────
   const finalScore = score
-  const wrong = answers.filter((a, i) => a !== null && a !== -1 && a !== questions[i].ans).length
+  const wrong = answers.filter((a, i) => a !== null && a !== -1 && a !== quizQuestionSet[i]?.ans).length
 
   // ── Leaderboard rendering ─────────────────────────────────────────────────
   const renderPodium = () => {
@@ -718,14 +760,14 @@ export default function QuizApp() {
     const dispM = top3.length === 1 ? [medals[0]] : top3.length === 2 ? [medals[1], medals[0]] : [medals[1], medals[0], medals[2]]
     return disp.map((e, i) => {
       const m = dispM[i]
-      const pct = Math.round((e.score / 30) * 100)
+      const pct = Math.round((e.score / Math.max(1, quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1)))) * 100)
       const isYou = participant?.name === e.name && e.ts && (Date.now() - e.ts) < 15000
       return (
         <div key={e.id ?? i} className={`podium-card ${m.cls}`}>
           <div className="podium-medal">{m.medal}</div>
           <div className="podium-name">{e.name}{isYou && <span className="you-tag">YOU</span>}</div>
           <div className="podium-info">{e.year}<br />{e.lc}</div>
-          <div className="podium-score" style={{ color: m.scoreColor }}>{e.score}/30</div>
+          <div className="podium-score" style={{ color: m.scoreColor }}>{e.score}/{quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1))}</div>
           <div className="podium-pct">{pct}% · {fmtTime(e.timeSec)}</div>
         </div>
       )
@@ -745,19 +787,18 @@ export default function QuizApp() {
       {/* HEADER */}
       <header>
         <div className="logo-wrap">
-          <img className="logo-img" src="https://i.imgur.com/wEhe1Be.png" alt="GreatVets" />
-          <div className="logo-divider" />
-          <img className="logo-img" src="https://i.imgur.com/1ABaJBZ.png" alt="IVSA Jaipur" />
+          <img className="logo-img" src={eventConfig.greatvetsLogoUrl || "https://i.imgur.com/wEhe1Be.png"} alt="GreatVets" />
+          {eventConfig.partnerEnabled && <><div className="logo-divider" /><img className="logo-img" src={eventConfig.partnerLogoUrl || "https://i.imgur.com/1ABaJBZ.png"} alt={eventConfig.partnerName || "Collaboration partner"} /></>}
         </div>
         <div className="brand-block">
-          <div className="brand">Great<span>Vets</span> <span style={{ color: 'var(--muted)', fontWeight: 300 }}>×</span> <span style={{ color: '#fff' }}>IVSA Jaipur</span></div>
-          <div className="brand-sub">Veterinary Science Quiz</div>
+          <div className="brand">Great<span>Vets</span>{eventConfig.partnerEnabled && <> <span style={{ color: 'var(--muted)', fontWeight: 300 }}>×</span> <span style={{ color: '#fff' }}>{eventConfig.partnerName}</span></>}</div>
+          <div className="brand-sub">{eventConfig.subtitle}</div>
         </div>
         <div className="header-right">
           {screen === 'quiz' && (
             <>
               <div id="timer" style={{ display: 'block', color: timeLeft <= 120 ? '#FF4D4D' : 'var(--warn)' }}>⏱ {fmtTime(timeLeft)}</div>
-              <div id="score-display" style={{ display: 'block' }}>Score: <span>{score}</span>/30</div>
+              <div id="score-display" style={{ display: 'block' }}>Score: <span>{score}</span>/{quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1))}</div>
             </>
           )}
           <button className="btn-admin-header" onClick={() => { setAdminPw(''); setAdminLoginError(''); setScreen('admin-login') }}>🔐 Admin</button>
@@ -771,13 +812,12 @@ export default function QuizApp() {
           <div style={{ maxWidth: 540, margin: '0 auto', padding: '36px 20px' }}>
             <div className="entry-hero">
               <div className="entry-logos">
-                <img className="entry-logo-img" src="https://i.imgur.com/wEhe1Be.png" alt="GreatVets" />
-                <div className="entry-logo-divider">×</div>
-                <img className="entry-logo-img" src="https://i.imgur.com/1ABaJBZ.png" alt="IVSA Jaipur" />
+                <img className="entry-logo-img" src={eventConfig.greatvetsLogoUrl || "https://i.imgur.com/wEhe1Be.png"} alt="GreatVets" />
+                {eventConfig.partnerEnabled && <><div className="entry-logo-divider">×</div><img className="entry-logo-img" src={eventConfig.partnerLogoUrl || "https://i.imgur.com/1ABaJBZ.png"} alt={eventConfig.partnerName || "Collaboration partner"} /></>}
               </div>
-              <div className="entry-tag">GreatVets × IVSA Jaipur</div>
-              <h1>Veterinary Science<br /><em>Challenge</em></h1>
-              <p>30 high-yield questions across veterinary anatomy, physiology, pathology, medicine, surgery, reproduction &amp; One Health.</p>
+              <div className="entry-tag">GreatVets{eventConfig.partnerEnabled ? ` × ${eventConfig.partnerName}` : ''}</div>
+              <h1>{eventConfig.title}</h1>
+              <p>{eventConfig.description || `${quizQuestionSet.length} questions across veterinary science.`}</p>
             </div>
             <div className="entry-form">
               <h3>📋 Participant Registration</h3>
@@ -804,13 +844,22 @@ export default function QuizApp() {
                   <input type="text" placeholder="e.g. RAJUVAS Bikaner" maxLength={80} value={entryLc} onChange={e => setEntryLc(e.target.value)} />
                 </div>
               </div>
+              {eventConfig.registrationMode === 'paid' && <div style={{ background: '#101820', border: '1px solid #34414b', borderRadius: 12, padding: 16, margin: '14px 0' }}>
+                <h3 style={{ color: 'var(--green)', marginTop: 0 }}>Registration fee: ₹{eventConfig.registrationFee}</h3>
+                {eventConfig.upiQrUrl && <img src={eventConfig.upiQrUrl} alt="UPI payment QR code" style={{ display: 'block', width: 190, maxWidth: '100%', margin: '10px auto', borderRadius: 8, background: '#fff', padding: 8 }} />}
+                {eventConfig.upiId && <p style={{ textAlign: 'center', color: '#fff' }}>UPI ID: <strong>{eventConfig.upiId}</strong></p>}
+                <p style={{ color: 'var(--muted)', fontSize: 13 }}>{eventConfig.paymentInstructions || 'Pay using the QR code or UPI ID, then enter your transaction reference below.'}</p>
+                <label>UPI transaction reference / UTR *</label>
+                <input type="text" placeholder="Enter payment reference" maxLength={120} value={entryPaymentRef} onChange={e => setEntryPaymentRef(e.target.value)} />
+                <p style={{ color: 'var(--muted)', fontSize: 11, marginTop: 7 }}>Payment remains pending until a GreatVets admin verifies it.</p>
+              </div>}
               {formError && <p style={{ color: 'var(--wrong)', fontSize: '0.78rem', marginBottom: 8 }}>{formError}</p>}
               <button className="btn btn-primary btn-full" onClick={registerAndStart}>Register &amp; Start Quiz →</button>
             </div>
             <div className="entry-rules">
-              <div className="rule-pill"><span>30</span> Questions, 1 at a time</div>
-              <div className="rule-pill"><span>22:30</span> Total time limit</div>
-              <div className="rule-pill"><span>45s</span> Per question timer</div>
+              <div className="rule-pill"><span>{quizQuestionSet.length}</span> Questions, 1 at a time</div>
+              <div className="rule-pill"><span>{fmtTime(eventConfig.totalTimeSeconds || TOTAL_TIME)}</span> Total time limit</div>
+              <div className="rule-pill"><span>{eventConfig.questionTimeSeconds || Q_TIME}s</span> Per question timer</div>
               <div className="rule-pill"><span>+1</span> per correct answer</div>
               <div className="rule-pill"><span>💡</span> Explanations after each</div>
               <div className="rule-pill"><span>🏆</span> Live leaderboard at end</div>
@@ -824,27 +873,28 @@ export default function QuizApp() {
         <div id="quiz-screen" className="screen active">
           <div className="progress-bar-wrap">
             <div className="q-per-timer">
-              <span className="q-per-timer-label">Question {current + 1} of 30</span>
+              <span className="q-per-timer-label">Question {current + 1} of {quizQuestionSet.length}</span>
               <span className="q-per-timer-label" style={{ color: qTimeLeft <= 10 ? 'var(--wrong)' : 'var(--warn)' }}>{qTimeLeft}s</span>
             </div>
             <div className="q-per-timer-bar">
-              <div className="q-per-timer-fill" style={{ width: `${(qTimeLeft / Q_TIME) * 100}%`, background: qTimeLeft <= 10 ? 'var(--wrong)' : 'var(--green)' }} />
+              <div className="q-per-timer-fill" style={{ width: `${(qTimeLeft / Math.max(1, eventConfig.questionTimeSeconds || Q_TIME)) * 100}%`, background: qTimeLeft <= 10 ? 'var(--wrong)' : 'var(--green)' }} />
             </div>
             <div className="progress-labels">
               <span>Overall Progress</span>
-              <span>{Math.round((current / 30) * 100)}%</span>
+              <span>{Math.round((current / Math.max(1, quizQuestionSet.length)) * 100)}%</span>
             </div>
             <div className="progress-track">
-              <div className="progress-fill" style={{ width: `${(current / 30) * 100}%` }} />
+              <div className="progress-fill" style={{ width: `${(current / Math.max(1, quizQuestionSet.length)) * 100}%` }} />
             </div>
           </div>
           <main style={{ maxWidth: 700, margin: '0 auto', padding: '20px 20px 70px' }}>
             <QuestionCard
-              q={questions[current]}
+              q={quizQuestionSet[current]}
               idx={current}
               answered={answers[current]}
               onSelect={selectAnswer}
               onNext={goNext}
+              total={quizQuestionSet.length}
             />
           </main>
         </div>
@@ -856,7 +906,7 @@ export default function QuizApp() {
           <div style={{ maxWidth: 560, margin: '0 auto', padding: '44px 20px', textAlign: 'center' }}>
             <div className="result-circle">
               <div className="result-score">{finalScore}</div>
-              <div className="result-total">out of 30</div>
+              <div className="result-total">out of {quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1))}</div>
             </div>
             <div className="rank-badge">{resultRank}</div>
             <h2>{resultTitle}</h2>
@@ -879,9 +929,9 @@ export default function QuizApp() {
         <div id="leaderboard-screen" className="screen active">
           <div style={{ maxWidth: 760, margin: '0 auto', padding: '32px 20px 70px' }}>
             <div className="lb-header">
-              <div style={{ fontSize: '0.67rem', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--green)', marginBottom: 8 }}>GreatVets × IVSA Jaipur</div>
+              <div style={{ fontSize: '0.67rem', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--green)', marginBottom: 8 }}>GreatVets{eventConfig.partnerEnabled ? ` × ${eventConfig.partnerName}` : ''}</div>
               <h2>Quiz <em>Leaderboard</em></h2>
-              <p style={{ color: 'var(--muted)', fontSize: '0.85rem', marginTop: 6 }}>{entries.length} participant{entries.length !== 1 ? 's' : ''} · Veterinary Science Challenge</p>
+              <p style={{ color: 'var(--muted)', fontSize: '0.85rem', marginTop: 6 }}>{entries.length} participant{entries.length !== 1 ? 's' : ''} · {eventConfig.eventName || eventConfig.title}</p>
             </div>
             <div className="lb-podium">{renderPodium()}</div>
             {!entries.length ? (
@@ -893,7 +943,7 @@ export default function QuizApp() {
                 </div>
                 <div>
                   {entries.map((e, i) => {
-                    const pct = Math.round((e.score / 30) * 100)
+                    const pct = Math.round((e.score / Math.max(1, quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1)))) * 100)
                     const b = getRankBadge(pct)
                     const isYou = participant?.name === e.name && e.ts && (Date.now() - e.ts) < 15000
                     return (
@@ -904,7 +954,7 @@ export default function QuizApp() {
                           <div className="lb-sub">{fmtTime(e.timeSec)}</div>
                         </div>
                         <div className="lb-year">{e.year}</div>
-                        <div className="lb-score-val">{e.score}/30</div>
+                        <div className="lb-score-val">{e.score}/{quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1))}</div>
                         <div><span className={`lb-badge ${b.cls}`}>{b.label}</span></div>
                       </div>
                     )
@@ -948,9 +998,10 @@ export default function QuizApp() {
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button className="btn btn-primary" onClick={exportCSV}>⬇ Export CSV</button>
                 <button className="btn btn-ghost" onClick={goLeaderboard}>🏆 Leaderboard</button>
-                <button className="btn btn-ghost" onClick={() => setScreen('entry')}>Logout</button>
+                <button className="btn btn-ghost" onClick={async () => { await fetch('/api/admin/session', { method: 'DELETE' }); setScreen('entry') }}>Logout</button>
               </div>
             </div>
+            <AdminManager />
             <div className="admin-stats">
               <div className="stat-card"><div className="stat-num">{entries.length}</div><div className="stat-label">Total Participants</div></div>
               <div className="stat-card"><div className="stat-num">{entries.length ? Math.round(entries.reduce((s, e) => s + e.score, 0) / entries.length) : 0}</div><div className="stat-label">Avg Score</div></div>
@@ -964,12 +1015,12 @@ export default function QuizApp() {
               <table className="admin-table">
                 <thead>
                   <tr>
-                    <th>#</th><th>Name</th><th>Email</th><th>Year</th><th>LC</th><th>Score</th><th>%</th><th>Time</th><th>Date</th><th>Actions</th>
+                    <th>#</th><th>Name</th><th>Email</th><th>Year</th><th>College</th><th>Score</th><th>%</th><th>Payment</th><th>Time</th><th>Date</th><th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredEntries.map((e, i) => {
-                    const pct = Math.round((e.score / 30) * 100)
+                    const pct = Math.round((e.score / Math.max(1, quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1)))) * 100)
                     const d = e.ts ? new Date(e.ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'
                     return (
                       <tr key={e.id ?? i}>
@@ -978,8 +1029,9 @@ export default function QuizApp() {
                         <td style={{ color: 'var(--muted)', fontSize: '0.78rem' }}>{e.email || '—'}</td>
                         <td>{e.year}</td>
                         <td style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={e.lc}>{e.lc}</td>
-                        <td><span className="score-pill">{e.score}/30</span></td>
+                        <td><span className="score-pill">{e.score}/{quizQuestionSet.length * Math.max(1, Number(eventConfig.marksPerQuestion || 1))}</span></td>
                         <td style={{ color: 'var(--muted)' }}>{pct}%</td>
+                        <td><span className="score-pill">{e.paymentStatus || 'not_required'}</span></td>
                         <td>{fmtTime(e.timeSec)}</td>
                         <td style={{ color: 'var(--muted)', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>{d}</td>
                         <td>
@@ -1017,6 +1069,8 @@ export default function QuizApp() {
               <div className="form-group"><label>LC</label><input type="text" maxLength={80} value={editLc} onChange={e => setEditLc(e.target.value)} /></div>
             </div>
             <div className="form-group"><label>Score (0–30)</label><input type="number" min={0} max={30} value={editScore} onChange={e => setEditScore(parseInt(e.target.value))} /></div>
+            <div className="form-group"><label>UPI transaction reference</label><input type="text" maxLength={120} value={editPaymentReference} onChange={e => setEditPaymentReference(e.target.value)} /></div>
+            <div className="form-group"><label>Payment verification</label><select value={editPaymentStatus} onChange={e => setEditPaymentStatus(e.target.value)}><option value="not_required">Not required</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select></div>
             {editError && <p style={{ color: 'var(--wrong)', fontSize: '0.78rem', marginBottom: 8 }}>{editError}</p>}
             <div className="modal-btns">
               <button className="btn btn-ghost" onClick={() => setEditOpen(false)}>Cancel</button>
@@ -1026,7 +1080,7 @@ export default function QuizApp() {
         </div>
       )}
 
-      <footer>Made with 🐾 by <a href="https://greatvets.in" target="_blank" rel="noreferrer">GreatVets</a> × IVSA Jaipur · Learn. Connect. Grow.</footer>
+      <footer>Made with 🐾 by <a href="https://greatvets.in" target="_blank" rel="noreferrer">GreatVets</a>{eventConfig.partnerEnabled ? ` × ${eventConfig.partnerName}` : ''} · Learn. Connect. Grow.</footer>
     </>
   )
 }
@@ -1038,12 +1092,14 @@ function QuestionCard({
   answered,
   onSelect,
   onNext,
+  total,
 }: {
   q: (typeof questions)[0]
   idx: number
   answered: number | null
   onSelect: (i: number) => void
   onNext: () => void
+  total: number
 }) {
   const isAnswered = answered !== null
   const autoSkip = answered === -1
@@ -1078,12 +1134,12 @@ function QuestionCard({
             : <><strong>💡 Explanation:</strong> {q.exp}</>}
         </div>
       )}
-      {isAnswered && idx < 29 && (
+      {isAnswered && idx < total - 1 && (
         <div className="nav-row">
           <button className="btn btn-primary" onClick={onNext}>Next →</button>
         </div>
       )}
-      {isAnswered && idx === 29 && (
+      {isAnswered && idx === total - 1 && (
         <div className="nav-row">
           <button className="btn btn-primary" onClick={onNext}>Submit Quiz →</button>
         </div>
