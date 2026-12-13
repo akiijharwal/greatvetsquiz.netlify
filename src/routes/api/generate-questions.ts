@@ -83,8 +83,7 @@ export const Route = createFileRoute('/api/generate-questions')({
           'For clinical or pharmacology topics, ensure species, route, units and context are unambiguous. Do not invent references or citations.',
           'Set correctOption to the zero-based index (0 to 3) of the correct option. Do not mark any question as published.',
           'Return only the structured JSON requested.',
-        ].join('
-')
+        ].join('\\n')
 
         const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
           method: 'POST',
