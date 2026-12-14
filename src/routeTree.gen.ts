@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiParticipantsRouteImport } from './routes/api/participants'
 import { Route as ApiParticipantsIdRouteImport } from './routes/api/participants.$id'
+import { Route as ApiAdminParticipantsRouteImport } from './routes/api/admin/participants'
+import { Route as ApiAdminLoginRouteImport } from './routes/api/admin/login'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,34 +30,68 @@ const ApiParticipantsIdRoute = ApiParticipantsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiParticipantsRoute,
 } as any)
+const ApiAdminParticipantsRoute = ApiAdminParticipantsRouteImport.update({
+  id: '/api/admin/participants',
+  path: '/api/admin/participants',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminLoginRoute = ApiAdminLoginRouteImport.update({
+  id: '/api/admin/login',
+  path: '/api/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/participants': typeof ApiParticipantsRouteWithChildren
+  '/api/admin/login': typeof ApiAdminLoginRoute
+  '/api/admin/participants': typeof ApiAdminParticipantsRoute
   '/api/participants/$id': typeof ApiParticipantsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/participants': typeof ApiParticipantsRouteWithChildren
+  '/api/admin/login': typeof ApiAdminLoginRoute
+  '/api/admin/participants': typeof ApiAdminParticipantsRoute
   '/api/participants/$id': typeof ApiParticipantsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/participants': typeof ApiParticipantsRouteWithChildren
+  '/api/admin/login': typeof ApiAdminLoginRoute
+  '/api/admin/participants': typeof ApiAdminParticipantsRoute
   '/api/participants/$id': typeof ApiParticipantsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/participants' | '/api/participants/$id'
+  fullPaths:
+    | '/'
+    | '/api/participants'
+    | '/api/admin/login'
+    | '/api/admin/participants'
+    | '/api/participants/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/participants' | '/api/participants/$id'
-  id: '__root__' | '/' | '/api/participants' | '/api/participants/$id'
+  to:
+    | '/'
+    | '/api/participants'
+    | '/api/admin/login'
+    | '/api/admin/participants'
+    | '/api/participants/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/participants'
+    | '/api/admin/login'
+    | '/api/admin/participants'
+    | '/api/participants/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiParticipantsRoute: typeof ApiParticipantsRouteWithChildren
+  ApiAdminLoginRoute: typeof ApiAdminLoginRoute
+  ApiAdminParticipantsRoute: typeof ApiAdminParticipantsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -81,6 +117,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiParticipantsIdRouteImport
       parentRoute: typeof ApiParticipantsRoute
     }
+    '/api/admin/participants': {
+      id: '/api/admin/participants'
+      path: '/api/admin/participants'
+      fullPath: '/api/admin/participants'
+      preLoaderRoute: typeof ApiAdminParticipantsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/login': {
+      id: '/api/admin/login'
+      path: '/api/admin/login'
+      fullPath: '/api/admin/login'
+      preLoaderRoute: typeof ApiAdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -99,6 +149,8 @@ const ApiParticipantsRouteWithChildren = ApiParticipantsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiParticipantsRoute: ApiParticipantsRouteWithChildren,
+  ApiAdminLoginRoute: ApiAdminLoginRoute,
+  ApiAdminParticipantsRoute: ApiAdminParticipantsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
