@@ -4,7 +4,7 @@ AI agent reference for the Camelology Quiz project.
 
 ## Project Overview
 
-A 30-question camelology quiz for GreatVets × IVSA Jaipur. TanStack Start SPA with a Netlify Postgres backend for participant persistence and a live leaderboard.
+A 30-question camelology quiz for GreatVets × IVSA Jaipur. TanStack Start SPA with a Neon Postgres backend (deployed on Vercel via Nitro) for participant persistence and a live leaderboard.
 
 ## Tech Stack
 
@@ -12,7 +12,7 @@ A 30-question camelology quiz for GreatVets × IVSA Jaipur. TanStack Start SPA w
 |-------|-----------|
 | Framework | TanStack Start (React 19 + Vite 7) |
 | Routing | TanStack Router v1 (file-based) |
-| Database | Netlify Database (Postgres) + Drizzle ORM @beta |
+| Database | Neon Postgres (drizzle-orm/neon-http) + Drizzle ORM @beta |
 | Styling | Plain CSS in `src/styles.css` — NO Tailwind |
 | Language | TypeScript 5 |
 
@@ -31,9 +31,9 @@ src/
   styles.css           — All quiz CSS (dark theme, no Tailwind)
 db/
   schema.ts            — Drizzle schema: participants table
-  index.ts             — Drizzle client (netlify-db adapter)
-drizzle.config.ts      — Points migrations to netlify/database/migrations/
-netlify/database/migrations/  — Auto-applied by Netlify on deploy
+  index.ts             — Drizzle client (neon-http, uses DATABASE_URL)
+drizzle.config.ts      — Points migrations to db/migrations/
+db/migrations/  — SQL migrations (apply to Neon with drizzle-kit migrate)
 ```
 
 ## Coding Conventions
@@ -41,7 +41,7 @@ netlify/database/migrations/  — Auto-applied by Netlify on deploy
 - **No Tailwind** — all styles are in `src/styles.css` using CSS custom properties
 - **Single-component quiz** — `QuizApp.tsx` holds all quiz state; sub-components (`QuestionCard`) are in the same file
 - **Mutable refs alongside state** — `answersRef`, `scoreRef`, `currentRef` shadow their state counterparts so timer callbacks can read current values without stale closures
-- **API routes** — TanStack Start `server.handlers` pattern, not standalone Netlify Functions
+- **API routes** — TanStack Start `server.handlers` pattern, not standalone serverless functions
 - **Database imports** — always use `.js` extension in TS imports (e.g. `from '../../db/index.js'`)
 
 ## Schema
