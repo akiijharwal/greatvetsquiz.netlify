@@ -10,7 +10,7 @@
     "@neondatabase/serverless": "^1.1.0",
     "@tailwindcss/vite": "4.2.2",
     "@tanstack/react-router": "1.168.22",
-    "@tanstack/react-start": "1.167.41",
+    "@tanstack/react-start": "1.168.60",
     "@tanstack/react-store": "0.10.0",
     "@tanstack/router-plugin": "1.167.22",
     "@tanstack/store": "0.10.0",
@@ -33,5 +33,8 @@
     "tailwindcss": "4.2.2",
     "typescript": "5.9.3",
     "vite": "7.3.3"
+  },
+  "overrides": {
+    "@tanstack/start-server-core": "1.169.39"
   }
 }
