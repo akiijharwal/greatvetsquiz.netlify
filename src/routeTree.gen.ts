@@ -11,9 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiParticipantsRouteImport } from './routes/api/participants'
-import { Route as ApiParticipantsIdRouteImport } from './routes/api/participants.$id'
-import { Route as ApiAdminParticipantsRouteImport } from './routes/api/admin/participants'
 import { Route as ApiAdminLoginRouteImport } from './routes/api/admin/login'
+import { Route as ApiAdminParticipantsRouteImport } from './routes/api/admin/participants'
+import { Route as ApiParticipantsIdRouteImport } from './routes/api/participants.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -25,20 +25,20 @@ const ApiParticipantsRoute = ApiParticipantsRouteImport.update({
   path: '/api/participants',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiParticipantsIdRoute = ApiParticipantsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ApiParticipantsRoute,
+const ApiAdminLoginRoute = ApiAdminLoginRouteImport.update({
+  id: '/api/admin/login',
+  path: '/api/admin/login',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAdminParticipantsRoute = ApiAdminParticipantsRouteImport.update({
   id: '/api/admin/participants',
   path: '/api/admin/participants',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAdminLoginRoute = ApiAdminLoginRouteImport.update({
-  id: '/api/admin/login',
-  path: '/api/admin/login',
-  getParentRoute: () => rootRouteImport,
+const ApiParticipantsIdRoute = ApiParticipantsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiParticipantsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -110,12 +110,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiParticipantsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/participants/$id': {
-      id: '/api/participants/$id'
-      path: '/$id'
-      fullPath: '/api/participants/$id'
-      preLoaderRoute: typeof ApiParticipantsIdRouteImport
-      parentRoute: typeof ApiParticipantsRoute
+    '/api/admin/login': {
+      id: '/api/admin/login'
+      path: '/api/admin/login'
+      fullPath: '/api/admin/login'
+      preLoaderRoute: typeof ApiAdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/admin/participants': {
       id: '/api/admin/participants'
@@ -124,12 +124,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminParticipantsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/admin/login': {
-      id: '/api/admin/login'
-      path: '/api/admin/login'
-      fullPath: '/api/admin/login'
-      preLoaderRoute: typeof ApiAdminLoginRouteImport
-      parentRoute: typeof rootRouteImport
+    '/api/participants/$id': {
+      id: '/api/participants/$id'
+      path: '/$id'
+      fullPath: '/api/participants/$id'
+      preLoaderRoute: typeof ApiParticipantsIdRouteImport
+      parentRoute: typeof ApiParticipantsRoute
     }
   }
 }
