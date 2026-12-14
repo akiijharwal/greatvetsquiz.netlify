@@ -2,7 +2,7 @@ name: Build check
 
 on:
   push:
-    branches: [main, launch-hardening]
+    branches: [main, launch-hardening, vercel-migration]
   pull_request:
     branches: [main]
 
@@ -15,5 +15,5 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm install
       - run: npm run build
