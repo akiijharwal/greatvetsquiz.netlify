@@ -2,7 +2,7 @@ name: Build check
 
 on:
   push:
-    branches: [main, launch-hardening]
+    branches: [main, launch-hardening, vercel-migration]
   pull_request:
     branches: [main]
 
